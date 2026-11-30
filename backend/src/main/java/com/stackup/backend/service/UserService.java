@@ -59,7 +59,8 @@ public class UserService {
         ProfileMainInfo data = userRepository.findDataCount(id);
         long reputation = calcReputation(data.PostsCount(), data.PostsLikes() + data.CommentsLikes(), data.CommentsCount());
 
-        return  ResponseEntity.ok().body(Map.of("success", true, "data", new UserMainProfileDTO(user, top_posts, top_comments, data, reputation)));
+        return  ResponseEntity.ok()
+            .body(Map.of("success", true, "data", new UserMainProfileDTO(user, top_posts, top_comments, data, reputation)));
     }
 
 

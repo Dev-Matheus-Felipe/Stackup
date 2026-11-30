@@ -1,6 +1,6 @@
 package com.stackup.backend.dto.userDTOs;
 
-import java.sql.Date;
+import java.time.LocalDate;
 
 import com.stackup.backend.entity.User;
 
@@ -10,7 +10,7 @@ public record UserDTO(
     String email,
     String portfolio_url,
     String bio,
-    Date createdAt,
+    LocalDate createdAt,
     String avatar
 ) {
     public static UserDTO from(User u){

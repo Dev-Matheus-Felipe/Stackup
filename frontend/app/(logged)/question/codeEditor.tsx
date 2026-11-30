@@ -17,6 +17,7 @@ export default function CodeEditor({ value, onChange }: Props) {
       theme={githubDark}
       extensions={[javascript()]}
       onChange={onChange}
+      placeholder={"Describe your question with more details..."}
       basicSetup={{
         lineNumbers: true,
         foldGutter: true,

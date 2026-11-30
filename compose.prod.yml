@@ -12,7 +12,7 @@ services:
   stackupfront:
     restart: unless-stopped
     ports:
-      - "10.225.201.165:3000:3000"
+      - "192.168.15.3:3000:3000"
     networks:
       - frontend_network
       - backend_network

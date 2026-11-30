@@ -7,14 +7,19 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.stackup.backend.dto.postDTOs.PostDTO;
 import com.stackup.backend.dto.postDTOs.PostOverviewDTO;
 import com.stackup.backend.dto.responses.PostOverviewResponse;
+import com.stackup.backend.dto.tagDTOs.TagSkeletonDTO;
+import com.stackup.backend.entity.Post;
+import com.stackup.backend.entity.Tag;
+import com.stackup.backend.entity.User;
 import com.stackup.backend.interfaces.PostsTags;
 import com.stackup.backend.repository.PostRepository;
-
 
 @Service 
 public class PostService {
@@ -45,6 +50,25 @@ public class PostService {
             .collect(Collectors.toList());
         
         return new PostOverviewResponse(finalPosts, posts.hasNext());
+    }
+
+
+    @Transactional
+    public ResponseEntity<?> InsertNewPost(PostDTO postDTO, User user) {
+        List<Long> tagsIds = postDTO.tags().stream().map(TagSkeletonDTO::id).collect(Collectors.toList());
+        Set<Tag> validTags = tagSevice.getAll(tagsIds);
+        
+        Post newPost = new Post(postDTO, user, validTags);
+
+        Post postCreated = postRepository.save(newPost);
+
+        return ResponseEntity.ok().body(
+            Map.of(
+                "success", true,
+                "message", "Post created successfully.",
+                "id", postCreated.getId()
+            )
+        );
     }
 
 }

@@ -1,6 +1,6 @@
 ALTER TABLe posts
     DROP CONSTRAINT IF EXISTS posts_user_id_fkey,
-    ADD COLUMN created_at DATE DEFAULT now(),
+    ADD COLUMN created_at DATE DEFAULT CURRENT_DATE,
     ADD COLUMN code VARCHAR(1000),
 
     ADD CONSTRAINT posts_user_id_fkey
@@ -8,13 +8,13 @@ ALTER TABLe posts
         REFERENCES users(id)
         ON DELETE CASCADE;
 
-ALTER TABLE posts RENAME COLUMN description TO body;
+ALTER TABLE posts DROP COLUMN description;
 
 -------------------------------------------------------- 
 
 ALTER TABLE comments
     DROP CONSTRAINT IF EXISTS comments_post_id_fkey,
-    ADD COLUMN created_at DATE DEFAULT now(),
+    ADD COLUMN created_at DATE DEFAULT CURRENT_DATE,
 
     ADD COLUMN author BIGINT 
         REFERENCES users(id) 
@@ -30,7 +30,7 @@ ALTER TABLE comments RENAME COLUMN text TO body;
 -------------------------------------------------------- 
 
 ALTER TABLE users
-    ADD COLUMN created_at DATE DEFAULT now(),
+    ADD COLUMN created_at DATE DEFAULT CURRENT_DATE,
     ADD COLUMN portfolio_url VARCHAR(300),
     ADD COLUMN bio VARCHAR(500),
 

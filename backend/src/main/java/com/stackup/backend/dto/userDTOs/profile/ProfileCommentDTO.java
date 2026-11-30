@@ -1,11 +1,11 @@
 package com.stackup.backend.dto.userDTOs.profile;
 
-import java.sql.Date;
+import java.time.LocalDate;
 
 public record ProfileCommentDTO(
     Long id,
     String body,
-    Date createdAt,
+    LocalDate createdAt,
     Integer likes,
     String type
 ) {}

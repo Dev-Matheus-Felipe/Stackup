@@ -4,23 +4,31 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.stackup.backend.dto.postDTOs.PostDTO;
 import com.stackup.backend.dto.responses.PostOverviewResponse;
+import com.stackup.backend.entity.User;
+import com.stackup.backend.repository.UserRepository;
 import com.stackup.backend.service.PostService;
+
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController 
 @RequestMapping("/posts")
 public class PostController {
 
     private final PostService postService;
-
-    public PostController(PostService postService){
+    private final UserRepository userRepository;
+    
+    public PostController(PostService postService, UserRepository userRepository){
         this.postService = postService;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/some")
@@ -39,5 +47,18 @@ public class PostController {
             "hasNext", res.hasNext()
         ));
     }
+
+    @PostMapping("/new")
+    public ResponseEntity<?> insertPost(
+        @AuthenticationPrincipal Jwt jwt, 
+        @RequestBody PostDTO postDTO
+    ) {
+        User user = userRepository
+            .findById(Long.parseLong(jwt.getSubject()))
+            .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return postService.InsertNewPost(postDTO, user);
+    }
+    
     
 }

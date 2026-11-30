@@ -1,13 +1,17 @@
 package com.stackup.backend.entity;
 
-import java.sql.Date;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+
+import com.stackup.backend.dto.postDTOs.PostDTO;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -19,6 +23,10 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+
+
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
 
 @Getter 
 @Setter 
@@ -33,11 +41,9 @@ public class Post {
   @Column (nullable = false, length = 100)
   private String title;
 
-  @Column (nullable = false, length = 250)
-  private String body;
-
-  @Column(name = "created_at")
-  private Date createdAt;
+  @Generated (event = EventType.INSERT)
+  @Column(name = "created_at", insertable = false, updatable = false)
+  private LocalDate createdAt;
 
   @Column (length = 1000)
   private String code;
@@ -64,5 +70,13 @@ public class Post {
     inverseJoinColumns = @JoinColumn(name = "user_id", nullable = false)
   )
   private Set<User> likedBy = new HashSet<User>();
+
+
+  public Post(PostDTO postDTO, User user, Set<Tag> validTags){
+    this.title = postDTO.title();
+    this.code = postDTO.code();
+    this.tags = validTags;
+    this.author = user;
+  }
 
 }

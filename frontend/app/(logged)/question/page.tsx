@@ -4,14 +4,14 @@ import QuestionTips from "../../../components/question/tips";
 
 export default function QuestionPage(){
   return (
-    <div className="h-full w-full flex flex-col lg:py-8 xl:px-10 justify-start  gap-7">
+    <div className="min-h-full w-full flex flex-col lg:py-5 xl:px-10 justify-start gap-7">
 
       <div className="flex items-centet justify-between max-es:flex-col max-es:items-center gap-2">
         <p className="text-(--orange) text-bold uppercase font-semibold tracking-wider text-sm">Share your Question</p>
 
         <BackButton 
           text="Cancel" 
-          style="text-(--muted) text-sm font-semibold hover:text-(--orange) group hover:underline flex items-center gap-2 cursor-pointer  w-fit"
+          style="text-(--muted) text-sm font-semibold hover:text-(--orange) gap-2 cursor-pointer underline  w-fit"
         />
       </div>
 
@@ -20,7 +20,7 @@ export default function QuestionPage(){
         <p className="text-(--muted) text-sm">Include all details for the community can help you better</p>
       </div>
 
-      <div className="flex justify-between items-start flex-1 gap-5">
+      <div className="flex justify-between items-start gap-5">
         <QuestionForm />
         <QuestionTips />
       </div>

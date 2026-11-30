@@ -9,7 +9,6 @@ export default function BackButton({text, style} : {text: string, style: string}
   return (
     <button className={style}  onClick={() => router.back()}>
       {text}
-      <ChevronRight size={16} className="group-hover:color-(--opposite) color-(--opposite)" />
     </button>
   )
 }

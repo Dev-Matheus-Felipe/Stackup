@@ -16,7 +16,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 
-
 @RestController
 @RequestMapping("/tags") 
 public class TagController {
@@ -40,7 +39,6 @@ public class TagController {
         List<TagCountDTO> tags = tagSevice.getProfileTags(userId);
 
         return ResponseEntity.ok().body(Map.of("success", true, "data", tags));
-    }
-    
+    }    
     
 }

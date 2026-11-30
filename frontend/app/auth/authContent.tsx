@@ -87,10 +87,10 @@ export default function AuthContent(){
 
 
   return (
-    <div className="flex flex-1 flex-col items-end gap-5 es:p-5 p-2">
-      <div className="flex w-full flex-1 flex-col es:gap-10 gap-5 items-center justify-center">
+    <div className="flex flex-1 flex-col items-end justify-start gap-5 es:p-5 p-4">
+      <div className="flex w-full flex-1 flex-col es:gap-10 gap-2 items-center es:justify-center">
         {/* HEADER */}
-        <div className="lg:hidden flex gap-2 items-center justify-start max-es:justify-center mb-5 es:w-110 w-full">
+        <div className="lg:hidden flex gap-2 items-center justify-start max-md:justify-center mb-5 md:w-110 w-full">
           <div className="p-2 rounded-md bg-(--orange)"><LibraryBig size={25} /></div>
           <h1 className="font-bold text-lg">
             Stack
@@ -99,10 +99,10 @@ export default function AuthContent(){
         </div>
 
         {/* FORM */}
-        <div className="flex flex-col gap-5 max-es:w-full">
+        <div className="flex flex-col gap-5 max-md:w-full">
 
           {/* TITLE */}
-          <div className=" flex flex-col gap-2 max-es:items-center">
+          <div className=" flex flex-col gap-2 max-md:items-center">
             <h3 className="font-semibold text-(--orange-dark) text-xs tracking-widest">{selectedAuth.uptitle}</h3>
             <h1 className="font-extrabold text-3xl">{selectedAuth.title}</h1>
             <p className="text-(--muted) text-xs">{selectedAuth.sub}</p>
@@ -118,7 +118,7 @@ export default function AuthContent(){
                   id="username"
                   type="text"
                   placeholder="How do we can call you?"
-                  className={`bg-transparent es:w-110 w-full max-es:w-full p-4  border border-(--border) rounded-md 
+                  className={`bg-transparent md:w-110 w-full max-md:w-full p-4  border border-(--border) rounded-md 
                   outline-none focus:ring-1 focus:ring-(--orange-dark) `}
                  />
 
@@ -133,7 +133,7 @@ export default function AuthContent(){
                 id="email"
                 type="email"
                 placeholder="you@example.com"
-                className={`bg-transparent es:w-110 w-full max-es:w-full p-4  border border-(--border) rounded-md 
+                className={`bg-transparent md:w-110 w-full max-md:w-full p-4  border border-(--border) rounded-md 
                 outline-none focus:ring-1 focus:ring-(--orange-dark)`}
               />
 
@@ -142,13 +142,13 @@ export default function AuthContent(){
 
             <div className="flex flex-col gap-2 text-xs">
               <label htmlFor="password" className="font-bold">Password</label>
-              <div className="es:w-110 w-full max-es:w-full relative">
+              <div className="md:w-110 w-full max-md:w-full relative">
                 <input 
                   {...register("password")} 
                   id="password"
                   type={passwordEnable ? "text" : "password"}
                   placeholder="Minimumn of 8 characters"
-                  className={`bg-transparent es:w-110 w-full max-es:w-full p-4  border border-(--border) rounded-md 
+                  className={`bg-transparent md:w-110 w-full max-md:w-full p-4  border border-(--border) rounded-md 
                   outline-none focus:ring-1 focus:ring-(--orange-dark) `}
                 />
 
@@ -199,7 +199,7 @@ export default function AuthContent(){
         </div>
 
         {/* MESSAGE */}
-        <p className="text-(--muted) text-xs w-full flex gap-2 justify-center-safe">
+        <p className="text-(--muted) text-xs w-full flex gap-2 justify-center-safe mt-4">
           {selectedAuth.text} 
           <span 
             onClick={() => setFormState(prev => prev == "login" ? "register" : "login")}

@@ -1,6 +1,6 @@
 package com.stackup.backend.dto;
 
-import java.sql.Date;
+import java.time.LocalDate;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -9,7 +9,7 @@ import com.stackup.backend.entity.Comment;
 
 public record CommentDTO(
     Long id,
-    Date createdAt,
+    LocalDate createdAt,
     Set<UserDTO> likedBy,
     String body,
     UserDTO author

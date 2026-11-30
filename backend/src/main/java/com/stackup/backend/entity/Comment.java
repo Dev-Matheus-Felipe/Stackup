@@ -1,8 +1,11 @@
 package com.stackup.backend.entity;
 
-import java.sql.Date;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
+
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -27,8 +30,9 @@ public class Comment {
   @GeneratedValue (strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @Column (name = "created_at")
-  private Date createdAt;
+  @Generated (event = EventType.INSERT)
+  @Column (name = "created_at", insertable = false, updatable = false)
+  private LocalDate createdAt;
   
   @Column (nullable = false, length = 250)
   private String body;

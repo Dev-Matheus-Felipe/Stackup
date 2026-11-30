@@ -1,11 +1,9 @@
 package com.stackup.backend.entity;
 
-import java.sql.Date;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.hibernate.annotations.DynamicInsert;
-import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
@@ -25,8 +23,6 @@ import lombok.Setter;
 @Table(name = "users")
 @Entity 
 @NoArgsConstructor 
-@DynamicInsert 
-@DynamicUpdate 
 public class User {
 
     @Id 
@@ -50,8 +46,8 @@ public class User {
     
 
     @Generated (event = EventType.INSERT)
-    @Column (name = "created_at", updatable = false)
-    private Date createdAt;
+    @Column (name = "created_at", updatable = false, insertable = false)
+    private LocalDate createdAt;
     
     @Generated (event = EventType.INSERT)
     @Column (length = 500)

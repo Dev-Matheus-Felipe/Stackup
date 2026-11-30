@@ -1,11 +1,11 @@
 package com.stackup.backend.dto.userDTOs.profile;
 
-import java.sql.Date;
+import java.time.LocalDate;
 
 public record ProfilePostDTO(
     Long id,
     String title,
-    Date createdAt,
+    LocalDate createdAt,
 
     Integer responses,
     String type
