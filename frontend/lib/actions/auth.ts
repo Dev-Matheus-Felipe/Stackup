@@ -25,15 +25,14 @@ export async function authAction({
     body: JSON.stringify(validBody.data),
   };
 
-  const res = await apiFetch<{message: string, token?: string}>({endpoint: `/auth/${type}`, options, token: null});
-  const body = await res.json();
+  const res = await apiFetch<{message: string, token?: string, sucess: boolean}>({endpoint: `/auth/${type}`, options, token: null});
   
-  if(res.ok && body.token){
-    await setToken({token: body.token});
+  if(res.sucess && res.token){
+    await setToken({token: res.token});
   }
   
   return {
-    ok: res.ok,
-    message: body.message,
+    ok: res.sucess,
+    message: res.message,
   };
 }

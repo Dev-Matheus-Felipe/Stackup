@@ -1,6 +1,6 @@
 import BackButton from "@/components/buttons/BackButton";
-import QuestionForm from "../../../components/question/questionForm";
-import QuestionTips from "../../../components/question/tips";
+import QuestionForm from "@/components/question/questionForm";
+import QuestionTips from "@/components/question/tips";
 
 export default function QuestionPage(){
   return (

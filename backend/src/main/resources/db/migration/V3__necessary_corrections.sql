@@ -8,7 +8,7 @@ ALTER TABLe posts
         REFERENCES users(id)
         ON DELETE CASCADE;
 
-ALTER TABLE posts DROP COLUMN description;
+ALTER TABLE posts RENAME COLUMN description to body;
 
 -------------------------------------------------------- 
 

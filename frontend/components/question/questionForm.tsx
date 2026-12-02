@@ -1,14 +1,19 @@
 "use client"
 
 import DynamicCodeEditor from "@/app/(logged)/question/dynamicCodeEditor";
-import { QuestionSchema } from "@/lib/zod/questionSchema";
+import { getData } from "@/lib/actions/main";
+import { NewQuestionAction } from "@/lib/actions/question";
+import { QuestionSchema, QuestionSchemaType } from "@/lib/zod/questionSchema";
+import { TopTag } from "@/types/tags";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form"
+import { toast } from "sonner";
 
 export default function QuestionForm(){
-  const [tags, setTags] = useState(["CSS", "javascript"]);
+  const [filter, setFilter] = useState<string>("");
 
   const {
     register,
@@ -16,15 +21,43 @@ export default function QuestionForm(){
     control,
     formState: {errors},
     watch,
-    setValue
-  } = useForm({
-    resolver: zodResolver(QuestionSchema)
-  });
+    setValue,
+    reset
 
-  const selected_tags = watch("tags");
+  } = useForm({
+    resolver: zodResolver(QuestionSchema),
+    defaultValues: {
+      tags: []
+    }
+  });
+  
+  const {data: res, error} = useQuery({
+    queryKey: ["all-tags"],
+    queryFn: () => getData<TopTag[]>({endpoint: "/tags/tops"}) 
+  });
+  
+  const selected_tags = watch("tags") ?? [];
+  const tags = res?.data;
+
+  const tags_filtered = tags?.filter(tag => tag.name.toLowerCase().includes(filter.toLowerCase())) ?? [];
+
+  async function handleInsertQuestion(data: QuestionSchemaType){
+    const loading = toast.loading("Creating post...");
+    
+    const res = await NewQuestionAction({data});
+    if(res.ok){
+      toast.success(res.message, {id: loading});
+      reset();
+
+    } else toast.error("Something went wrong, please try again later!", {id: loading});
+    
+  }
 
   return (
-    <form className="max-w-270 w-full p-8 border border-(--border) bg-(--surface) rounded flex flex-col gap-10">
+    <form 
+      className="max-w-270 w-full p-8 border border-(--border) bg-(--surface) rounded flex flex-col gap-10"
+      onSubmit={handleSubmit(handleInsertQuestion)}
+    >
       <div className="flex flex-col gap-1">
         <label htmlFor="title" className="font-semibold text-lg">Title</label>
         <p className="text-(--muted) text-sm">Be specific and imagine you're asking the question to another person.</p>
@@ -36,15 +69,35 @@ export default function QuestionForm(){
           placeholder="Ex: How to centralize a div with Grid CSS?"
           className="w-full text-sm h-12 max-es:text-xs rounded-md mt-3 outline-0 focus:border-2 px-4 border border-(--border) bg-(--background)"
         />
+
+        { errors.title &&
+          <p className="text-red-500 text-sm mt-2">{errors.title.message}</p>
+        }
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="body" className="font-semibold text-lg">Description</label>
+        <p className="text-(--muted) text-sm">Explain what you tried, what you expected, and what happened.</p>
+
+        <textarea 
+          {...register("body")}
+          id="body"
+          placeholder="Describe your question with more details."
+          className={`w-full text-sm resize-none h-30 max-es:text-xs rounded-md mt-3 outline-0 focus:border-2 p-3
+          border border-(--border) bg-(--background)`}
+        />
+
+        { errors.body &&
+          <p className="text-red-500 text-sm mt-2">{errors.body.message}</p>
+        }
       </div>
 
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="code" className="font-semibold text-lg">Question details</label>
-        <p className="text-(--muted) text-sm mb-3">Explain what you tried, what you expected, and what happened.</p>
+        <label htmlFor="code" className="font-semibold text-lg mb-3">Question code {`(optional)`}</label>
 
         <Controller
-          name="description"
+          name="code"
           control={control}
           rules={{
             required: "Insira seu código",
@@ -56,34 +109,81 @@ export default function QuestionForm(){
             />
           )}
         />
+
+        { errors.code &&
+          <p className="text-red-500 text-sm mt-2">{errors.code.message}</p>
+        }
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 relative">
         <label htmlFor="tags" className="font-semibold text-lg">Tags</label>
         <p className="text-(--muted) text-sm">Add up to 5 tags to describe what your question is about.</p>
 
         <input 
           type="text"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
           id="tags"
           placeholder="Question's tags"
+          autoComplete="off"
           className="w-full text-sm h-10 rounded-md mt-3 outline-0 max-es:text-xs focus:border-2 px-4 border border-(--border) bg-(--background)"
         />
+
+        <div 
+          className={`flex flex-col gap-2 rounded p-2 rounded-t-none border border-(--border) mt-3 absolute w-full max-h-40 overflow-auto
+          left-0 top-full bg-(--surface) ${(filter.length == 0 || !tags) && "hidden"}`}
+        >
+          { ( filter.length > 0 && tags ) &&
+              tags_filtered.length > 0 
+                ? tags_filtered.map( tag => (
+                  <div 
+                    className="p-1.5 cursor-pointer hover:text-(--orange) text-sm" 
+                    key={tag.id}
+                    onClick={() => {
+                        if (selected_tags.some(t => t.id === tag.id) || selected_tags.length > 3) return;
+
+                        setValue("tags", [
+                          ...selected_tags,
+                          { name: tag.name, id: tag.id }
+                        ]);
+
+                        setFilter("");
+                      }}
+                  >
+                    {tag.name}
+                  </div>
+                ))
+
+              : <p className="text-(--muted) p-2 text-sm">None tags found.</p>
+          }
+
+          { errors.tags &&
+          <p className="text-red-500 text-sm mt-2">{errors.tags.message}</p>
+        }
+
+        </div>
       </div>
 
       <div className="flex flex-col gap-5 w-full">
         <div className="w-full bg-(--border) h-0.5" />
-          
         <div className="flex items-center s:justify-between max-s:flex-col justify-center w-full flex-wrap gap-5">
           <div className="flex gap-3 items-center">
-            { tags.map(tag => (
-              <p key={tag} className="text-(--orange) py-1 px-2.5 flex items-center gap-3 rounded bg-(--orange)/20 text-sm">
-                {tag}
-                <X size={12} className="cursor-pointer" />
+            { selected_tags &&  selected_tags.map(({name, id}) => (
+              <p key={id} className="text-(--orange) py-2 px-2.5 flex items-center gap-3 rounded bg-(--orange)/20 text-sm">
+                {name}
+
+                <X size={12} className="cursor-pointer" onClick={() => setValue("tags", selected_tags.filter(t => t.id != id))} />
               </p>
             ))}
+
+             { errors.tags &&
+                <p className="text-red-500 text-sm mt-2">{errors.tags.message}</p>
+              }
           </div>
 
-          <button className="text-white bg-(--orange) max-s:w-full px-4 rounded py-2.5 w-fit text-sm hover:bg-(--orange-dark) cursor-pointer">
+          <button 
+            type="submit"
+            className={`text-white bg-(--orange) max-s:w-full px-4 rounded py-2.5 w-fit text-sm hover:bg-(--orange-dark) cursor-pointer`}>
             Publish Question
           </button>
         </div>

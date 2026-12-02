@@ -35,7 +35,7 @@ export default function PageContent(){
     const [filter, setFilter] = useState<FilterType>("Most Popular");
 
     const {data: res, error} = useQuery({
-      queryKey: ["tags-page"],
+      queryKey: ["all-tags"],
       queryFn: () => getData<TopTag[]>({endpoint: "/tags/tops"})
     });
 
@@ -76,35 +76,45 @@ export default function PageContent(){
               className={"ring-(--border) bg-(--surface-soft) rounded-none"}
             >
               <SelectGroup className={""}>
-                <SelectItem className={"cursor-pointer py-3 hover:bg-(--surface) rounded-none"} value="Most Popular">Most Popular</SelectItem>
-                <SelectItem className={"cursor-pointer py-3 hover:bg-(--surface) rounded-none"} value="Less Popular">Less Popular</SelectItem>
-                <SelectItem className={"cursor-pointer py-3 hover:bg-(--surface) rounded-none"} value="Alphabetical Order">Alphabetical Order</SelectItem>
+                <SelectItem className={"cursor-pointer py-3 hover:bg-(--surface) rounded-none"} value="Most Popular">
+                  Most Popular
+                </SelectItem>
+
+                <SelectItem className={"cursor-pointer py-3 hover:bg-(--surface) rounded-none"} value="Less Popular">
+                  Less Popular
+                </SelectItem>
+
+                <SelectItem className={"cursor-pointer py-3 hover:bg-(--surface) rounded-none"} value="Alphabetical Order">
+                  Alphabetical Order
+                </SelectItem>
               </SelectGroup>
             </SelectContent>
 
           </Select>
          </div>
 
-        <div className="flex-1 py-5 gap-5 xl:grid-cols-4 lg:grid-cols-3 grid items-start rounded">
+          <div className="flex-1 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-stretch rounded">          
           { tags?.length == 0
             ? <p className="text-sm text-(--muted)">No Tags found.</p>
-            : tags.map(({id, name, description, css_bg, css_color, total}) => (
-              <div className="flex flex-col gap-4 bg-(--surface) col-span-1 p-6 border border-(--border) rounded-md" key={id}>
+            : tags.map(tag => (
+             <div className="flex flex-col gap-4 bg-(--surface) col-span-1 h-55 p-6 border border-(--border) rounded-md overflow-hidden" key={tag.id}>
                 
                 <div className="flex gap-4 w-full items-start">
                   <span 
                     className="size-11 justify-center items-center flex rounded font-bold text-2xl" 
-                    style={{background: css_bg, color: css_color }}
+                    style={{background: tag.css_bg, color: tag.css_color }}
                   >
                     #
                   </span>
                   <div className="flex flex-col justify-start">
-                    <h1 className="text-lg font-medium">{name}</h1>
-                    <p className="text-xs text-(--muted)">{total} questions</p>
+                    <h1 className="text-lg font-medium">{tag.name}</h1>
+                    <p className="text-xs text-(--muted)">{tag.total} questions</p>
                   </div>
                 </div>
 
-                <p className="text-sm font-extralight text-(--muted) lowercase">{description}</p>
+                <p className="text-sm font-extralight text-(--muted) lowercase line-clamp-4 min-h-0 flex-1">
+                  {tag.description}
+                </p>
 
                 <span className="w-full h-[0.1px] bg-(--muted) rounded-full" />
 

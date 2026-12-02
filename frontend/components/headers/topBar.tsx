@@ -43,7 +43,6 @@ export default function TopBar(){
         </div>
       </div>
 
-
       {/* RIGHT SIDE */}
       <Suspense fallback={<HomeAvatarLoading />}>
         <PrivateContent />

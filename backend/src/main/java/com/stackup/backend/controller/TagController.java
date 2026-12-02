@@ -8,6 +8,7 @@ import com.stackup.backend.dto.tagDTOs.TagCountDTO;
 import com.stackup.backend.interfaces.TagCount;
 import com.stackup.backend.service.TagSevice;
 
+
 import java.util.List;
 import java.util.Map;
 
@@ -39,6 +40,5 @@ public class TagController {
         List<TagCountDTO> tags = tagSevice.getProfileTags(userId);
 
         return ResponseEntity.ok().body(Map.of("success", true, "data", tags));
-    }    
-    
+    }       
 }

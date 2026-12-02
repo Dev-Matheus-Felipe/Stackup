@@ -24,8 +24,7 @@ export async function getCached<T>({
   cacheTag(cache.tag);
   cacheLife(cache.time as "default");
 
-  const res = await apiFetch({endpoint, options: {method: "GET"}, token});
-  return await res.json();
+  return await apiFetch({endpoint, options: {method: "GET"}, token});
 };
 
 
@@ -44,8 +43,7 @@ export async function getData<T>({
     return await getCached<T>({endpoint, cache, token});
   }
   
-  const res = await apiFetch({endpoint, options: {method: "GET"}, token});
-  return await res.json();
+  return await apiFetch({endpoint, options: {method: "GET"}, token});
 }
 
 

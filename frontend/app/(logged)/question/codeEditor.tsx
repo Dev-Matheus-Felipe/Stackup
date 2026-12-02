@@ -2,7 +2,9 @@
 
 import CodeMirror from "@uiw/react-codemirror";
 import { javascript } from "@codemirror/lang-javascript";
-import { githubDark } from "@uiw/codemirror-theme-github";
+import { githubDark, githubLight } from "@uiw/codemirror-theme-github";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
 
 interface Props {
   value: string;
@@ -10,14 +12,27 @@ interface Props {
 }
 
 export default function CodeEditor({ value, onChange }: Props) {
+  const [mounted, setMounted] = useState(false);
+  const {theme} = useTheme();
+
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted){
+    return (
+      <div className="h-62.5 rounded border border-(--border) text-sm p-4 bg-[#0d1117]">
+        Loading editor...
+      </div>
+    )
+  }
+
   return (
     <CodeMirror
       value={value}
       height="250px"
-      theme={githubDark}
+      theme={theme == "dark" ? githubDark : githubLight}
       extensions={[javascript()]}
       onChange={onChange}
-      placeholder={"Describe your question with more details..."}
+      placeholder={"Your code goes here..."}
       basicSetup={{
         lineNumbers: true,
         foldGutter: true,

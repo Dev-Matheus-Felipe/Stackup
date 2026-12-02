@@ -9,8 +9,8 @@ import com.stackup.backend.entity.Post;
 public record PostOverviewDTO(
     Long id,
     String title,
+    String body,
     LocalDate createdAt,
-    
     UserOverviewDTO user,
     
     Set<String> tags,
@@ -32,8 +32,8 @@ public record PostOverviewDTO(
         return new PostOverviewDTO(
             p.getId(),
             p.getTitle(),
+            p.getBody(),
             p.getCreatedAt(),
-
             new UserOverviewDTO(
                 p.getAuthor().getId(), 
                 p.getAuthor().getUsername(),
@@ -49,7 +49,7 @@ public record PostOverviewDTO(
 
     public PostOverviewDTO withTags(Set<String> tags) {
         return new PostOverviewDTO(
-            id, title, createdAt, user, tags,
+            id, title, body, createdAt, user, tags,
             commentsCount, likes, iLiked
         );
     }

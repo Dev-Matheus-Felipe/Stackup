@@ -42,7 +42,7 @@ public class TagSevice {
         return tagRepository.findUserTopTags(userId);
     }
 
-    public Set<Tag> getAll(List<Long> ids){
+    public Set<Tag> getAllByIds(List<Long> ids){
         return tagRepository.findAllById(ids).stream().collect(Collectors.toSet());
     }
 }

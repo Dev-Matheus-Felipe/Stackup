@@ -13,7 +13,7 @@ export default async function apiFetch<T>({
   options: RequestInit,
   token: string | null,
 
-}): Promise<Response> {
+}): Promise<T> {
   const full_endpoint = `http://${API_URL}:${API_PORT}${endpoint}`;
 
   const headers = {
@@ -22,8 +22,10 @@ export default async function apiFetch<T>({
     ...(options.headers && {...options.headers} as Record<string, string>)
   }
 
-  return await fetch(full_endpoint, { 
+  const res =  await fetch(full_endpoint, { 
     ...options,
     headers, 
   });
+
+  return await res.json() as T;
 }

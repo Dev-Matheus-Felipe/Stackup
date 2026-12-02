@@ -76,6 +76,8 @@
   --scroll-soft: #22262a;
    
   --flex-line: var(--scroll);    
+
+  --codeEditor-bg: #0d1117;
 }    
 
 @theme {

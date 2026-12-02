@@ -56,7 +56,7 @@ public class PostService {
     @Transactional
     public ResponseEntity<?> InsertNewPost(PostDTO postDTO, User user) {
         List<Long> tagsIds = postDTO.tags().stream().map(TagSkeletonDTO::id).collect(Collectors.toList());
-        Set<Tag> validTags = tagSevice.getAll(tagsIds);
+        Set<Tag> validTags = tagSevice.getAllByIds(tagsIds);
         
         Post newPost = new Post(postDTO, user, validTags);
 

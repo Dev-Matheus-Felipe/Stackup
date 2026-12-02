@@ -19,6 +19,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         SELECT new com.stackup.backend.dto.postDTOs.PostOverviewDTO(
             p.id,
             p.title,
+            p.body,
             p.createdAt,
             
             new com.stackup.backend.dto.userDTOs.UserOverviewDTO(
@@ -50,6 +51,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         SELECT new com.stackup.backend.dto.userDTOs.profile.ProfilePostDTO(
             p.id,
             p.title,
+            p.body,
             p.createdAt,
             size(p.comments),
             

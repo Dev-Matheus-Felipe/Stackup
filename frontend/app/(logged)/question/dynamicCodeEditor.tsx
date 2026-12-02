@@ -7,7 +7,7 @@ const DynamicCodeEditor = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-62.5 rounded border border-(--border) text-sm p-4">
+      <div className="h-62.5 rounded border border-(--border) text-sm p-4 bg-(--codeEditor-bg)">
         Loading editor...
       </div>
     ),

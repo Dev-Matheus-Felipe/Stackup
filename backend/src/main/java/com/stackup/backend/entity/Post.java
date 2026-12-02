@@ -41,6 +41,9 @@ public class Post {
   @Column (nullable = false, length = 100)
   private String title;
 
+  @Column (nullable = false, length = 300)
+  private String body;
+
   @Generated (event = EventType.INSERT)
   @Column(name = "created_at", insertable = false, updatable = false)
   private LocalDate createdAt;
@@ -74,6 +77,7 @@ public class Post {
 
   public Post(PostDTO postDTO, User user, Set<Tag> validTags){
     this.title = postDTO.title();
+    this.body = postDTO.body();
     this.code = postDTO.code();
     this.tags = validTags;
     this.author = user;
