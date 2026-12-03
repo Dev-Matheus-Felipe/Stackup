@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -59,6 +60,10 @@ public class PostController {
 
         return postService.InsertNewPost(postDTO, user);
     }
-    
-    
+
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getPostData(@PathVariable("id") Long id) {
+        return postService.getPost(id);
+    }
+   
 }

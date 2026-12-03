@@ -4,6 +4,7 @@ export const QuestionSchema = z.object({
     title: z.string().min(10, "Too short!").max(100, "Title way too big!"),
     body: z.string().min(15, "Min length: 15").max(400, "Too loong!"),
     code: z.string().optional(),
+    codeType: z.string(),
     tags: z.array(
         z.object({
         id: z.number(),

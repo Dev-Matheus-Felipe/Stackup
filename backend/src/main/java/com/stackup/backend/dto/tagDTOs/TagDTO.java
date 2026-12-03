@@ -11,7 +11,13 @@ public record TagDTO(
 ) { 
 
     public static TagDTO from(Tag t){
-        return new TagDTO(t.getId(), t.getName(), t.getDescription(), t.getCss_bg(), t.getCss_bg());
+        return new TagDTO(
+            t.getId(), 
+            t.getName(), 
+            t.getDescription(), 
+            t.getCss_bg(), 
+            t.getCss_bg()
+        );
     }
 
 }

@@ -1,6 +1,7 @@
 package com.stackup.backend.service;
 
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,8 +34,12 @@ public class AuthService {
 
         String encryptedPassword = passwordEncoder.encode(user.password());
 
+        String username = user.name()
+            .split("-")[0].substring(0, Math.min(10, user.name().length())) + 
+            UUID.randomUUID().toString().substring(0, 10);
+
         try {
-            User newUser = userRepository.save( new User(user.username(), user.email(), encryptedPassword) );
+            User newUser = userRepository.save( new User(user.name(), username, user.email(), encryptedPassword) );
             String token = tokenService.createToken(newUser);
 
             return ResponseEntity.ok().body(Map.of("sucess", true, "token", token, "message", "created sucessfully."));

@@ -24,6 +24,7 @@ public class TagSevice {
         this.tagRepository = tagRepository;
     }
 
+    // Top; All - Tages
     public List<TagCount> getTops(Integer amount){
         Pageable pageable = amount == 0
             ? Pageable.unpaged()
@@ -34,14 +35,18 @@ public class TagSevice {
         return topTags.getContent();
     }
 
+    // All tags in All posts
     public List<PostsTags> getPostTags(List<Long> postIds){
         return tagRepository.findAllInPostIds(postIds);
     }
 
+    // Profile User top tags
     public List<TagCountDTO> getProfileTags(Long userId){
         return tagRepository.findUserTopTags(userId);
     }
 
+
+    // Get all tags searching for their ids
     public Set<Tag> getAllByIds(List<Long> ids){
         return tagRepository.findAllById(ids).stream().collect(Collectors.toSet());
     }

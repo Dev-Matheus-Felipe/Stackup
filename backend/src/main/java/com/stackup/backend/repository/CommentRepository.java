@@ -3,6 +3,7 @@ package com.stackup.backend.repository;
 import java.util.List;
 
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -26,4 +27,8 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
         ORDER BY c.createdAt DESC, c.id DESC
     """)
     List<ProfileCommentDTO> findTopProfileComments(@Param("authorId") Long authorId, Pageable pageable);
+
+
+    @Query("SELECT c FROM Comment c JOIN FETCH c.author WHERE c.post.id = :postId")
+    Slice<Comment> findAllByPostId(@Param ("postId") Long postId, Pageable pageable);
 }

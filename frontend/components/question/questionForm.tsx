@@ -28,6 +28,7 @@ export default function QuestionForm(){
     resolver: zodResolver(QuestionSchema),
     defaultValues: {
       tags: [],
+      codeType: "javascript"
     }
   });
   

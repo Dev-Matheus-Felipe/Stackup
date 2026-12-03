@@ -32,6 +32,8 @@ public interface TagRepository  extends JpaRepository<Tag, Long> {
     """)
     Slice<TagCount> findTopTags(Pageable pageable);
 
+    
+
     @Query ("""
         SELECT p.id as postId, t.name as tagName FROM Post p
         JOIN p.tags t

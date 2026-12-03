@@ -20,11 +20,11 @@ CREATE TYPE post_code_types AS ENUM(
     'wast',
     'xml',
     'yaml'
-)
+);
 
 ALTER TABLE users
     ADD COLUMN name VARCHAR(50) NOT NULL;
 
 ALTER TABLE posts
-    ALTER COLUMN code TYPE VARCHAR(3000)
+    ALTER COLUMN code TYPE VARCHAR(3000),
     ADD COLUMN code_type post_code_types NOT NULL DEFAULT 'javascript';

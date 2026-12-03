@@ -1,7 +1,7 @@
 import z from "zod";
 
 export const RegisterSchema = z.object({
-  username: z.string().min(5, "too short!").max(20, "username way too big!"),
+  name: z.string().min(5, "too short!").max(50, "username way too big!"),
   email: z.email(),
   password: z.string().min(8, "password too short!")
 });

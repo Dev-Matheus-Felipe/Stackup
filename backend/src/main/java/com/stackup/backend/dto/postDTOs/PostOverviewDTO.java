@@ -33,12 +33,9 @@ public record PostOverviewDTO(
             p.getTitle(),
             p.getBody(),
             p.getCreatedAt(),
-            new UserOverviewDTO(
-                p.getAuthor().getId(), 
-                p.getAuthor().getUsername(),
-                p.getAuthor().getAvatar()
-            ),
 
+            UserOverviewDTO.from(p.getAuthor()),
+            
             tags,
             commentsCount,
             likedBy,

@@ -111,18 +111,17 @@ export default function AuthContent(){
           <form className="flex flex-col gap-5" onSubmit={handleSubmit(handleAuth)}>
             { formState == "register" &&
               <div className="flex flex-col gap-2 text-xs">
-                <label htmlFor="username" className="font-bold">Username</label>
+                <label htmlFor="username" className="font-bold">Name</label>
 
                 <input 
-                  {...register("username")} 
-                  id="username"
+                  {...register("name")} 
+                  id="name"
                   type="text"
                   placeholder="How do we can call you?"
                   className={`bg-transparent md:w-110 w-full max-md:w-full p-4  border border-(--border) rounded-md 
                   outline-none focus:ring-1 focus:ring-(--orange-dark) `}
                  />
-
-                  <p>username wrong!</p>
+              
               </div>
             }
 

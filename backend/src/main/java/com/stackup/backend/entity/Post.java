@@ -23,14 +23,18 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
 import org.hibernate.annotations.Generated;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.generator.EventType;
+import org.hibernate.type.SqlTypes;
 
 @Getter 
 @Setter 
+@NoArgsConstructor 
 @Table (name = "posts")
 @Entity 
 public class Post {
@@ -52,6 +56,7 @@ public class Post {
   @Column (length = 1000)
   private String code;
 
+  @JdbcTypeCode(SqlTypes.NAMED_ENUM)
   @Enumerated (EnumType.STRING)
   @Column (nullable = false, name = "code_type")
   private CodeType codeType;
@@ -79,6 +84,8 @@ public class Post {
   )
   private Set<User> likedBy = new HashSet<User>();
 
+
+  
 
   public Post(NewPostDTO postDTO, User user, Set<Tag> validTags){
     this.title = postDTO.title();
