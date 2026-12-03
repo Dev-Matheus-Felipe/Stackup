@@ -1,6 +1,5 @@
 "use client"
 
-import DynamicCodeEditor from "@/app/(logged)/question/dynamicCodeEditor";
 import { getData } from "@/lib/actions/main";
 import { NewQuestionAction } from "@/lib/actions/question";
 import { QuestionSchema, QuestionSchemaType } from "@/lib/zod/questionSchema";
@@ -11,6 +10,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner";
+import DynamicCodeEditor from "../codeEditor/dynamicCodeEditor";
 
 export default function QuestionForm(){
   const [filter, setFilter] = useState<string>("");
@@ -27,7 +27,7 @@ export default function QuestionForm(){
   } = useForm({
     resolver: zodResolver(QuestionSchema),
     defaultValues: {
-      tags: []
+      tags: [],
     }
   });
   
@@ -83,7 +83,7 @@ export default function QuestionForm(){
           {...register("body")}
           id="body"
           placeholder="Describe your question with more details."
-          className={`w-full text-sm resize-none h-30 max-es:text-xs rounded-md mt-3 outline-0 focus:border-2 p-3
+          className={`w-full text-sm resize-none h-40 max-es:text-xs rounded-md mt-3 outline-0 focus:border-2 p-3
           border border-(--border) bg-(--background)`}
         />
 
@@ -104,8 +104,9 @@ export default function QuestionForm(){
           }}
           render={({ field }) => (
             <DynamicCodeEditor
-              value={field.value}
+              value={field.value ?? ""}
               onChange={field.onChange}
+              readonly={false}
             />
           )}
         />

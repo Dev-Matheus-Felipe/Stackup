@@ -8,10 +8,11 @@ import { useEffect, useState } from "react";
 
 interface Props {
   value: string;
+  readonly: boolean;
   onChange: (value: string) => void;
 }
 
-export default function CodeEditor({ value, onChange }: Props) {
+export default function CodeEditor({ value, onChange, readonly }: Props) {
   const [mounted, setMounted] = useState(false);
   const {theme} = useTheme();
 
@@ -28,10 +29,11 @@ export default function CodeEditor({ value, onChange }: Props) {
   return (
     <CodeMirror
       value={value}
-      height="250px"
+      height={readonly ? "auto" : "250px"}
       theme={theme == "dark" ? githubDark : githubLight}
       extensions={[javascript()]}
-      onChange={onChange}
+      readOnly={readonly}
+      onChange={readonly ? undefined : onChange}
       placeholder={"Your code goes here..."}
       basicSetup={{
         lineNumbers: true,

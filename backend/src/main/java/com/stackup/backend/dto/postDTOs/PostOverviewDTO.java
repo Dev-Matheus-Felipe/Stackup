@@ -20,7 +20,6 @@ public record PostOverviewDTO(
     boolean iLiked
 ){
 
-
     public static PostOverviewDTO build(
         Post p, 
         Integer commentsCount, 

@@ -24,6 +24,7 @@ public record CommentDTO(
 
             new UserDTO(
                 c.getAuthor().getId(), 
+                c.getAuthor().getName(),
                 c.getAuthor().getUsername(),
                 c.getAuthor().getEmail(),
                 c.getAuthor().getPortfolio_url(),

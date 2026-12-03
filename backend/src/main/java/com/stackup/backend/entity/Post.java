@@ -6,12 +6,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-
-import com.stackup.backend.dto.postDTOs.PostDTO;
+import com.stackup.backend.dto.postDTOs.NewPostDTO;
+import com.stackup.backend.enums.CodeType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -51,6 +52,10 @@ public class Post {
   @Column (length = 1000)
   private String code;
 
+  @Enumerated (EnumType.STRING)
+  @Column (nullable = false, name = "code_type")
+  private CodeType codeType;
+
   @ManyToOne
   @JoinColumn (name = "author", nullable = false)
   private User author;
@@ -75,10 +80,11 @@ public class Post {
   private Set<User> likedBy = new HashSet<User>();
 
 
-  public Post(PostDTO postDTO, User user, Set<Tag> validTags){
+  public Post(NewPostDTO postDTO, User user, Set<Tag> validTags){
     this.title = postDTO.title();
     this.body = postDTO.body();
     this.code = postDTO.code();
+    this.codeType = postDTO.codeType();
     this.tags = validTags;
     this.author = user;
   }

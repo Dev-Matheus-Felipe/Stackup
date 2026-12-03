@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.stackup.backend.dto.postDTOs.PostDTO;
+import com.stackup.backend.dto.postDTOs.NewPostDTO;
 import com.stackup.backend.dto.responses.PostOverviewResponse;
 import com.stackup.backend.entity.User;
 import com.stackup.backend.repository.UserRepository;
@@ -51,7 +51,7 @@ public class PostController {
     @PostMapping("/new")
     public ResponseEntity<?> insertPost(
         @AuthenticationPrincipal Jwt jwt, 
-        @RequestBody PostDTO postDTO
+        @RequestBody NewPostDTO postDTO
     ) {
         User user = userRepository
             .findById(Long.parseLong(jwt.getSubject()))

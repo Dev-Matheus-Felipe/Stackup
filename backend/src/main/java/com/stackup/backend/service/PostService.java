@@ -11,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.stackup.backend.dto.postDTOs.PostDTO;
+import com.stackup.backend.dto.postDTOs.NewPostDTO;
 import com.stackup.backend.dto.postDTOs.PostOverviewDTO;
 import com.stackup.backend.dto.responses.PostOverviewResponse;
 import com.stackup.backend.dto.tagDTOs.TagSkeletonDTO;
@@ -54,7 +54,7 @@ public class PostService {
 
 
     @Transactional
-    public ResponseEntity<?> InsertNewPost(PostDTO postDTO, User user) {
+    public ResponseEntity<?> InsertNewPost(NewPostDTO postDTO, User user) {
         List<Long> tagsIds = postDTO.tags().stream().map(TagSkeletonDTO::id).collect(Collectors.toList());
         Set<Tag> validTags = tagSevice.getAllByIds(tagsIds);
         

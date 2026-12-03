@@ -6,6 +6,7 @@ import com.stackup.backend.entity.User;
 
 public record UserDTO(
     Long id,
+    String name,
     String username,
     String email,
     String portfolio_url,
@@ -16,6 +17,7 @@ public record UserDTO(
     public static UserDTO from(User u){
         return  new UserDTO(
             u.getId(),
+            u.getName(),
             u.getUsername(),
             u.getEmail(),
             u.getPortfolio_url(),
