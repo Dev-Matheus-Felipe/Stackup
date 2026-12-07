@@ -11,7 +11,7 @@ public record PostOverviewDTO(
     String title,
     String body,
     LocalDate createdAt,
-    UserOverviewDTO user,
+    UserOverviewDTO author,
     
     Set<String> tags,
 
@@ -45,7 +45,7 @@ public record PostOverviewDTO(
 
     public PostOverviewDTO withTags(Set<String> tags) {
         return new PostOverviewDTO(
-            id, title, body, createdAt, user, tags,
+            id, title, body, createdAt, author, tags,
             commentsCount, likes, iLiked
         );
     }

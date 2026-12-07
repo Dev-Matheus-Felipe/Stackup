@@ -1,10 +1,11 @@
 import { getData } from "@/lib/actions/main";
+import { ApiDataResponse } from "@/types/api";
 import { TopTag } from "@/types/tags";
 
 export default async function TopTags(){
   
-  const topTags = await getData<TopTag[]>({
-    cache: {tag: "topPosts", time: "hours"},
+  const topTags = await getData<ApiDataResponse<TopTag[]>>({
+    cache: {tag: "topTags", time: "hours"},
     endpoint: "/tags/tops?amount=5", 
   });
 

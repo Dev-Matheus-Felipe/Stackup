@@ -5,14 +5,17 @@ import { NewQuestionAction } from "@/lib/actions/question";
 import { QuestionSchema, QuestionSchemaType } from "@/lib/zod/questionSchema";
 import { TopTag } from "@/types/tags";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner";
 import DynamicCodeEditor from "../codeEditor/dynamicCodeEditor";
+import { ApiDataResponse } from "@/types/api";
 
 export default function QuestionForm(){
+  const queryClient = useQueryClient();
+
   const [filter, setFilter] = useState<string>("");
 
   const {
@@ -32,33 +35,42 @@ export default function QuestionForm(){
     }
   });
   
-  const {data: res, error} = useQuery({
+  const {data: res} = useQuery({
     queryKey: ["all-tags"],
-    queryFn: () => getData<TopTag[]>({endpoint: "/tags/tops"}) 
+    queryFn: () => getData<ApiDataResponse<TopTag[]>>({endpoint: "/tags/tops"}) 
   });
   
   const selected_tags = watch("tags") ?? [];
-  const tags = res?.data;
 
+  // tags 
+  const tags = res?.data;
   const tags_filtered = tags?.filter(tag => tag.name.toLowerCase().includes(filter.toLowerCase())) ?? [];
+
 
   async function handleInsertQuestion(data: QuestionSchemaType){
     const loading = toast.loading("Creating post...");
     
     const res = await NewQuestionAction({data});
-    if(res.ok){
-      toast.success(res.message, {id: loading});
-      reset();
 
-    } else toast.error("Something went wrong, please try again later!", {id: loading});
-    
+    if(!res.success){
+      toast.error("Something went wrong, please try again later!", {id: loading});
+      return;
+      
+    }
+      
+    reset();
+
+    toast.success(res.message, {id: loading});
+    queryClient.invalidateQueries({ queryKey: ["home", "posts"] });
   }
 
   return (
     <form 
       className="max-w-270 w-full p-8 border border-(--border) bg-(--surface) rounded flex flex-col gap-10"
       onSubmit={handleSubmit(handleInsertQuestion)}
-    >
+    > 
+
+      {/* TITLE CONTAINER */}
       <div className="flex flex-col gap-1">
         <label htmlFor="title" className="font-semibold text-lg">Title</label>
         <p className="text-(--muted) text-sm">Be specific and imagine you're asking the question to another person.</p>
@@ -76,6 +88,7 @@ export default function QuestionForm(){
         }
       </div>
 
+      {/* DESCRIPTION CONTAINER */}
       <div className="flex flex-col gap-1">
         <label htmlFor="body" className="font-semibold text-lg">Description</label>
         <p className="text-(--muted) text-sm">Explain what you tried, what you expected, and what happened.</p>
@@ -93,7 +106,7 @@ export default function QuestionForm(){
         }
       </div>
 
-
+      {/* CODE CONTAINER */}
       <div className="flex flex-col gap-1">
         <label htmlFor="code" className="font-semibold text-lg mb-3">Question code {`(optional)`}</label>
 
@@ -117,6 +130,7 @@ export default function QuestionForm(){
         }
       </div>
 
+      {/* TAGS CONTAINER */}
       <div className="flex flex-col gap-1 relative">
         <label htmlFor="tags" className="font-semibold text-lg">Tags</label>
         <p className="text-(--muted) text-sm">Add up to 5 tags to describe what your question is about.</p>
@@ -165,7 +179,8 @@ export default function QuestionForm(){
 
         </div>
       </div>
-
+      
+      {/* FOOTER CONTAINER */}
       <div className="flex flex-col gap-5 w-full">
         <div className="w-full bg-(--border) h-0.5" />
         <div className="flex items-center s:justify-between max-s:flex-col justify-center w-full flex-wrap gap-5">

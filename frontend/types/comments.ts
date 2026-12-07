@@ -1,11 +1,11 @@
-import { User } from "./users";
+import { User, UserOverview } from "./users";
 
 export interface Commment {
   id: string,
   created_at: Date,
   likedBy: User[],
   body: string,
-  author: User
+  author: UserOverview
 }
 
 export interface CommentProfile {

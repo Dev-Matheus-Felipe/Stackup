@@ -65,6 +65,7 @@ public class PostService {
 
     //  Get some post based on its id
 
+    @Transactional (readOnly = true)
     public ResponseEntity<?> getPost(Long id){
         Post post = postRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));

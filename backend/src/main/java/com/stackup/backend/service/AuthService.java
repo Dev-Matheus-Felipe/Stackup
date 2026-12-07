@@ -29,26 +29,25 @@ public class AuthService {
         User userDB = userRepository.findByEmail(user.email()).orElse(null);
         
         if(userDB != null){
-            return ResponseEntity.badRequest().body(Map.of("sucess", false, "message", "User already exists!"));
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "User already exists!"));
         }
 
         String encryptedPassword = passwordEncoder.encode(user.password());
 
-        String username = user.name()
-            .split("-")[0].substring(0, Math.min(10, user.name().length())) + 
-            UUID.randomUUID().toString().substring(0, 10);
+        String base = user.name().split("\\s+")[0];
+        String username = base.substring(0, Math.min(9, base.length())) + "-" + UUID.randomUUID().toString().substring(0, 10);
 
         try {
             User newUser = userRepository.save( new User(user.name(), username, user.email(), encryptedPassword) );
             String token = tokenService.createToken(newUser);
 
-            return ResponseEntity.ok().body(Map.of("sucess", true, "token", token, "message", "created sucessfully."));
+            return ResponseEntity.ok().body(Map.of("success", true, "token", token, "message", "created sucessfully."));
 
         } catch (Exception e) {
             e.printStackTrace();
 
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("sucess", false, "message", e.getMessage()));
+                .body(Map.of("success", false, "message", e.getMessage()));
         }
 
     }
@@ -63,6 +62,6 @@ public class AuthService {
 
         String token = tokenService.createToken(userDB);
 
-        return ResponseEntity.ok().body(Map.of("sucess", true, "token", token, "message", "logged sucessfully."));
+        return ResponseEntity.ok().body(Map.of("success", true, "token", token, "message", "logged sucessfully."));
     }
 }

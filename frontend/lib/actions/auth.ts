@@ -3,6 +3,7 @@
 import { LoginSchema, LoginSchemaType, RegisterSchema, RegisterSchemaType } from "../zod/authSchemas";
 import apiFetch from "../apiFetch";
 import { setToken } from "../token";
+import { ApiAuthResponse } from "@/types/api";
 
 export async function authAction({
   data,
@@ -25,14 +26,14 @@ export async function authAction({
     body: JSON.stringify(validBody.data),
   };
 
-  const res = await apiFetch<{message: string, token?: string, sucess: boolean}>({endpoint: `/auth/${type}`, options, token: null});
+  const res = await apiFetch<ApiAuthResponse>({endpoint: `/auth/${type}`, options, token: null});
   
-  if(res.sucess && res.token){
+  if(res.success && res.token){
     await setToken({token: res.token});
   }
   
   return {
-    ok: res.sucess,
+    ok: res.success,
     message: res.message,
   };
 }

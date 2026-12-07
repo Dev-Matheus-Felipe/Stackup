@@ -71,8 +71,8 @@ export default function Home() {
         </div>
 
         {/* TOP TAGS */}
-        <div className="bg-(--surface) w-full border border-(--border) rounded-lg max-h-75 flex flex-col px-4 py-5 justify-start">
-            <div className="flex justify-between items-center">
+        <div className="bg-(--surface) w-full border border-(--border) rounded-lg max-h-80 flex flex-col px-4 py-5 justify-between">
+            <div className="flex justify-between items-center mb-2">
               <h2 className="text-md font-semibold">Top Tags</h2>
               <p className="text-(--orange-dark) text-sm font-semibold cursor-pointer hover:underline">See all</p>
             </div>
@@ -130,9 +130,7 @@ async function BannerWapper(){
   const data = await getTokenData();
 
   const firstName = data.username.split("-")[0];
-
   const name = firstName.charAt(0).toUpperCase() + firstName.slice(1);
-  //await new Promise(p => setTimeout(p, 3000));
   
   return (
     <div className="z-10">

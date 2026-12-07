@@ -78,7 +78,7 @@
   --flex-line: var(--scroll);    
 
   --codeEditor-bg: #0d1117;
-}    
+}     
 
 @theme {
   --breakpoint-es: 500px;

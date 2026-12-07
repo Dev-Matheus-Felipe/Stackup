@@ -6,12 +6,27 @@ export interface PostOverview {
   body: string,
   createdAt: Date,
 
-  user: UserOverview,
+  author: UserOverview,
   tags: string[],
 
   likes: number,
   iLiked: boolean,
   commentsCount: number,
+}
+
+
+export interface Post {
+  id: number,
+  title: string,
+  body: string,
+  code: string | null,
+  codeType: string,
+  createdAt: Date,
+
+  likedBy: number[],
+  author: UserOverview,
+  tags: string[],
+
 }
 
 

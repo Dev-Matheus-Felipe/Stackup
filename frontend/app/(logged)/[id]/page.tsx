@@ -9,7 +9,10 @@ export default async function PostPage({params} : {params: Promise<{id: string}>
     <div className="min-h-full w-full flex flex-col lg:py-5 xl:px-10 justify-start gap-7">
 
       {/* BACK BUTTON */}
-      <BackButton style="w-fit text-(--muted) text-sm inline-flex items-center gap-2 font-bold cursor-pointer hover:text-(--orange)" text="Go back">
+      <BackButton 
+        style="w-fit text-(--muted) text-sm inline-flex items-center gap-2 font-bold cursor-pointer hover:text-(--orange)" 
+        text="Go back"
+      >
         <ChevronLeft size={16} />
       </BackButton>      
 

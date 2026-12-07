@@ -2,7 +2,6 @@
 
 import { cookies } from "next/headers";
 import apiFetch from "../apiFetch"
-import { ApiResponse } from "@/types/api";
 import { getToken } from "../token";
 import { cacheLife, cacheTag } from "next/cache";
 
@@ -18,13 +17,13 @@ export async function getCached<T>({
   token: string | null,
   endpoint: string, 
 
-}): Promise<ApiResponse<T>> {
+}): Promise<T>{
   "use cache"
 
   cacheTag(cache.tag);
   cacheLife(cache.time as "default");
 
-  return await apiFetch({endpoint, options: {method: "GET"}, token});
+  return await apiFetch<T>({endpoint, options: {method: "GET"}, token});
 };
 
 
@@ -36,14 +35,14 @@ export async function getData<T>({
   endpoint: string, 
   cache?: {tag: string, time: cacheTimeType},
 
-}): Promise<ApiResponse<T>> {
+}): Promise<T> {
   const token = await getToken();
   
   if(cache){
     return await getCached<T>({endpoint, cache, token});
   }
   
-  return await apiFetch({endpoint, options: {method: "GET"}, token});
+  return await apiFetch<T>({endpoint, options: {method: "GET"}, token});
 }
 
 

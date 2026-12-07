@@ -6,9 +6,10 @@ import { PostOverview } from "@/types/posts";
 import HomePost from "./post";
 import { Skeleton } from "../ui/skeleton";
 import { useEffect, useRef } from "react";
+import { ApiInfinityResponse } from "@/types/api";
 
 export default function PrivateContent(){
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLAnchorElement>(null);
 
   const {
     data,
@@ -18,19 +19,22 @@ export default function PrivateContent(){
     status,
 
   } = useInfiniteQuery({
-    queryKey: ['posts'],
-    queryFn: ({pageParam}) => getData<PostOverview[]>({endpoint: `/posts/some?amount=10&offset=${pageParam}`}), 
+    queryKey: ["home","posts"],
+    queryFn: ({pageParam}) => getData<ApiInfinityResponse<PostOverview[]>>({endpoint: `/posts/some?amount=10&offset=${pageParam}`}), 
     initialPageParam: 0,
 
     staleTime: 1000 * 60 * 10,
     getNextPageParam: (lastPage, pages) => lastPage.hasNext ? pages.length : undefined,
   });
 
+
+  // Organize the posts
   const posts = data?.pages.flatMap(page => page.data) ?? [];
   
+  // start watching for the element
   useEffect(() => {
-    const current = ref.current;
-    if(!current || !hasNextPage || isFetchingNextPage) return;
+    const el = ref.current;
+    if(!el || !hasNextPage || isFetchingNextPage) return;
 
     const observer = new IntersectionObserver(([entry]) => {
       if(entry.isIntersecting){
@@ -38,7 +42,7 @@ export default function PrivateContent(){
       }
     });
 
-    observer.observe(current);
+    observer.observe(el);
     
     return () => observer.disconnect();
   }, [hasNextPage, posts.length, isFetchingNextPage, fetchNextPage]);
@@ -55,7 +59,7 @@ export default function PrivateContent(){
 
       { (status === "pending" || isFetchingNextPage) && Array.from({length: 10}, (_, index) => (
         <Skeleton key={index} className="w-full bg-(--loading-color) h-55 rounded" />
-      ))}
+      )) }
 
     </div>
   )

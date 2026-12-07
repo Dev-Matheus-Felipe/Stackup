@@ -1,9 +1,11 @@
 import { getData } from "@/lib/actions/main";
+import { ApiDataResponse } from "@/types/api";
 import { PostOverview } from "@/types/posts";
+import Link from "next/link";
 
 export default async function HomeTopQuestions(){
-  const posts = await getData<PostOverview[]>({
-    cache: {tag: "topTags", time: "hours"},
+  const posts = await getData<ApiDataResponse<PostOverview[]>>({
+    cache: {tag: "topPosts", time: "hours"},
     endpoint: "/posts/some?amount=3&offset=0&tops=true", 
   });
 
@@ -14,7 +16,8 @@ export default async function HomeTopQuestions(){
       ? <p className="my-3">No questions have been asked yet.</p>
       
       : posts.data.map((p, index) => (
-        <div 
+        <Link 
+          href={`/${p.id}`}
           className="flex items-start gap-3 border-b-2 border-(--surface-soft) py-1 pb-3 last:border-b-0 hover:text-(--orange) cursor-pointer" 
           key={p.id}
         >
@@ -24,7 +27,7 @@ export default async function HomeTopQuestions(){
             <h1 className="truncate">{p.title}</h1>
             <p className="text-(--muted) text-xs">{p.likes} likes</p>
           </div>
-        </div>
+        </Link>
       ))}
     </div>
 

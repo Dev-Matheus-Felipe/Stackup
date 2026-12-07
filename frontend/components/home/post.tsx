@@ -3,15 +3,17 @@ import { Bookmark, Heart, MessageCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { getGeneralTime, getUserIconColor } from "@/lib/general";
 import { RefObject } from "react";
+import Link from "next/link";
 
-export default function HomePost({post, ref} : {post: PostOverview, ref?: RefObject<HTMLDivElement | null>}){
-  const { user } = post;
+export default function HomePost({post, ref} : {post: PostOverview, ref?: RefObject<HTMLAnchorElement | null>}){
+  const { author } = post;
 
-  const userHasIcon = user.avatar.startsWith("https://");
-  const userIcon = userHasIcon ? user.avatar : getUserIconColor({number: user.avatar});
+  const userHasIcon = author.avatar.startsWith("https://");
+  const userIcon = userHasIcon ? author.avatar : getUserIconColor({number: author.avatar});
   
   return (
-    <div 
+    <Link
+      href={`/${post.id}`} 
       ref={ref}
       className={`w-full p-5 bg-(--surface) rounded border border-transparent 
       hover:border-(--orange-dark) flex flex-col gap-3 cursor-pointer min-w-0`}
@@ -48,15 +50,15 @@ export default function HomePost({post, ref} : {post: PostOverview, ref?: RefObj
         <div className="flex items-center gap-2 min-w-0">
           <Avatar className={"w-7 h-7"}>
             { userHasIcon &&
-              <AvatarImage src={userIcon} alt={user.username}  />
+              <AvatarImage src={userIcon} alt={author.username}  />
             }
 
             <AvatarFallback className={!userHasIcon  ? userIcon : ""}>
-              {user.username.split("-")[0][0]  + (user.username.split("-")[1]?.[0] ?? "")}
+              {author.username.split("-")[0][0]  + (author.username.split("-")[1]?.[0] ?? "")}
             </AvatarFallback>
           </Avatar>
 
-          <h2 className="max-es:text-xs text-sm">{user.username}</h2>
+          <h2 className="max-es:text-xs text-sm">{author.username}</h2>
           <p className="text-xs text-(--muted) truncate ">
             {getGeneralTime({date: post.createdAt})}
           </p>
@@ -75,6 +77,6 @@ export default function HomePost({post, ref} : {post: PostOverview, ref?: RefObj
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

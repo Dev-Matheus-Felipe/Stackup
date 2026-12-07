@@ -7,6 +7,8 @@ import java.util.Set;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
+import com.stackup.backend.dto.commetDTOs.NewCommentDTO;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -18,10 +20,12 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter 
 @Setter 
+@NoArgsConstructor 
 @Table (name = "comments")
 @Entity 
 public class Comment {
@@ -53,4 +57,11 @@ public class Comment {
     inverseJoinColumns = @JoinColumn (name = "user_id", nullable = false)
   )
   private Set<User> likedBy = new HashSet<User>(); 
+
+
+  public Comment(User user, Post post, NewCommentDTO newCommentDTO){
+    this.author = user;
+    this.post = post;
+    this.body = newCommentDTO.body();
+  }
 }
