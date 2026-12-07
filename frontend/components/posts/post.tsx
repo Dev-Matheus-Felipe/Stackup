@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { getUserIconColor } from "@/lib/general";
 import { ApiDataResponse } from "@/types/api";
+import { Skeleton } from "../ui/skeleton";
 
 export default function PostComponent({postId} : {postId: string}){
   const router = useRouter();
@@ -27,7 +28,17 @@ export default function PostComponent({postId} : {postId: string}){
     if (failed) router.push("/");
   }, [failed, router]);
 
-  if (isLoading || failed || !res) return <p>Something went Wrong, please try again later!</p>;
+  if (failed || !res){
+    return (
+      <div className="w-full h-full justify-center items-center flex flex-col border border-(--border) py-13 rounded">
+        <h1 className="sm:text-2xl font-bold">Post Unavaliable</h1>
+        <p className="text-(--muted) sm:text-sm text-xs underline">We couldn't reach the post, please try again later.</p>
+      </div>
+    );
+  
+  } else if(isLoading){
+    return <Skeleton className="w-full h-70 rounded bg-(--loading-color)" />
+  }
 
   const post = res.data;
 

@@ -14,7 +14,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+
 import { ApiDataResponse } from "@/types/api"
+import ErrorMessage from "@/components/ui/errorMessage"
+import { Skeleton } from "@/components/ui/skeleton"
 
 type FilterType = "Most Popular" | "Less Popular" | "Alphabetical Order";
 
@@ -36,12 +39,26 @@ export default function PageContent(){
   const [search, setSearch] = useState<string>("");
   const [filter, setFilter] = useState<FilterType>("Most Popular");
 
-  const {data: res, error} = useQuery({
+  const {data: res, error, isLoading} = useQuery({
     queryKey: ["all-tags"],
     queryFn: () => getData<ApiDataResponse<TopTag[]>>({endpoint: "/tags/tops"}),
     staleTime: 60 * 1000 * 24
   });
 
+  // in case the api returns some interal error
+
+  if(error){
+    return (
+      <div className="md:pt-30 pt-5">
+        <ErrorMessage 
+          title="Something went Wrong!" 
+          message="We encountered an unexpected error while loading the tags. Please try again later." 
+        />
+      </div>
+    );
+  }
+
+  // tags filtered by name and options
   const tags = (res?.data ?? [])
     .filter(t => t.name.toLowerCase().includes(search.toLowerCase()))
     .sort((t1, t2) => filterTags(t1, t2, filter));
@@ -102,8 +119,19 @@ export default function PageContent(){
       </div>
 
       {/* TAGS */}
-      <div className="flex-1 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-stretch rounded">          
-        { tags?.length == 0
+      <div className="flex-1 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-stretch rounded content-start">          
+        { isLoading &&  
+          <>
+            { [0,1,2,4,5,6,7,8].map(el => (
+              <Skeleton 
+                className="flex flex-col gap-4 bg-(--loading-color) col-span-1 h-55 p-6 border border-(--border) rounded-md overflow-hidden" 
+                key={el}
+              />
+            )) }
+          </>
+        }
+
+        { !isLoading && ( tags?.length == 0
           ? <p className="text-sm text-(--muted)">No Tags found.</p>
 
           : tags.map(tag => (
@@ -138,7 +166,7 @@ export default function PageContent(){
               </div>
             </div>
           ))
-        }
+        )}
       </div>
     </div>
   )

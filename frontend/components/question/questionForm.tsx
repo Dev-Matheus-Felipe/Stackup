@@ -6,12 +6,13 @@ import { QuestionSchema, QuestionSchemaType } from "@/lib/zod/questionSchema";
 import { TopTag } from "@/types/tags";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { X } from "lucide-react";
+import { Send, X } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner";
 import DynamicCodeEditor from "../codeEditor/dynamicCodeEditor";
 import { ApiDataResponse } from "@/types/api";
+import { Skeleton } from "../ui/skeleton";
 
 export default function QuestionForm(){
   const queryClient = useQueryClient();
@@ -35,17 +36,18 @@ export default function QuestionForm(){
     }
   });
   
-  const {data: res} = useQuery({
+  const {data: res, isLoading} = useQuery({
     queryKey: ["all-tags"],
     queryFn: () => getData<ApiDataResponse<TopTag[]>>({endpoint: "/tags/tops"}) 
   });
+
+
   
   const selected_tags = watch("tags") ?? [];
 
   // tags 
   const tags = res?.data;
   const tags_filtered = tags?.filter(tag => tag.name.toLowerCase().includes(filter.toLowerCase())) ?? [];
-
 
   async function handleInsertQuestion(data: QuestionSchemaType){
     const loading = toast.loading("Creating post...");
@@ -135,21 +137,26 @@ export default function QuestionForm(){
         <label htmlFor="tags" className="font-semibold text-lg">Tags</label>
         <p className="text-(--muted) text-sm">Add up to 5 tags to describe what your question is about.</p>
 
-        <input 
-          type="text"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          id="tags"
-          placeholder="Question's tags"
-          autoComplete="off"
-          className="w-full text-sm h-10 rounded-md mt-3 outline-0 max-es:text-xs focus:border-2 px-4 border border-(--border) bg-(--background)"
-        />
+        { isLoading
+          ? <Skeleton className="w-full h-12 rounded bg-(--loading-color) mt-3" />
+          
+          : <input 
+              type="text"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              id="tags"
+              placeholder="Question's tags"
+              autoComplete="off"
+              className={`w-full text-sm h-12 rounded mt-3 outline-0 max-es:text-xs focus:border-2 px-4 
+              border border-(--border) bg-(--background)`}
+            />
+        }
 
         <div 
           className={`flex flex-col gap-2 rounded p-2 rounded-t-none border border-(--border) mt-3 absolute w-full max-h-40 overflow-auto
           left-0 top-full bg-(--surface) ${(filter.length == 0 || !tags) && "hidden"}`}
         >
-          { ( filter.length > 0 && tags ) &&
+          { (filter.length > 0 && tags ) &&
               tags_filtered.length > 0 
                 ? tags_filtered.map( tag => (
                   <div 
@@ -200,8 +207,11 @@ export default function QuestionForm(){
 
           <button 
             type="submit"
-            className={`text-white bg-(--orange) max-s:w-full px-4 rounded py-2.5 w-fit text-sm hover:bg-(--orange-dark) cursor-pointer`}>
+            className={`text-white bg-(--orange) max-s:w-full px-3 rounded py-3.5 w-fit text-sm hover:bg-(--orange-dark) cursor-pointer
+            flex items-center gap-3`}
+          >
             Publish Question
+            <Send size={16} />  
           </button>
         </div>
       </div>

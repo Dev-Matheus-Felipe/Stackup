@@ -10,6 +10,8 @@ import { PostProfile } from "@/types/posts";
 import { CommentProfile } from "@/types/comments";
 import { getTime } from "date-fns";
 import { ApiDataResponse } from "@/types/api";
+import ErrorMessage from "@/components/ui/errorMessage";
+import ProfileLoading from "./loading";
 
 async function getProfileData({userId} : {userId: string}){
   return await Promise.all([
@@ -26,10 +28,12 @@ export default async function Profile(){
   
   if(!userData.success || !userTags.success){
     return (
-      <>
-        <h1>Something went wrong!</h1>
-        <p>Please try again later.</p>
-      </>
+      <div className="w-full h-full flex lg:items-center max-lg:pt-20 justify-center">
+        <ErrorMessage 
+          title="Something went Wrong!" 
+          message="We encountered an unexpected error while loading the tags. Please try again later." 
+        />
+      </div>
     );
   }
 
@@ -156,7 +160,7 @@ export default async function Profile(){
           </div>
         </div>
 
-        {/* ACHIEVEMENTS */}
+        {/* ACHIEVEMENTS AND TAGS*/}
         <div className="flex flex-col flex-1 gap-5 col-span-1">
           <div className="col-span-1 lg:col-start-2 rounded-md row-start-auto w-full bg-(--surface) h-60 border border-(--border) p-5">
             <h1 className="text-lg font-bold">Achievements</h1>

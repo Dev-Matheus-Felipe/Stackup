@@ -59,6 +59,7 @@ services:
         - path: ./frontend/package-lock.json
           action: rebuild
 
+
     depends_on:
       - stackupapi
 

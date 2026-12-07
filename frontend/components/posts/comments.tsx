@@ -9,11 +9,12 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Heart } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useRef } from "react";
+import { Skeleton } from "../ui/skeleton";
 
 export default function CommentsComponent({postId} : {postId: string}){
   const ref = useRef<HTMLDivElement>(null);
 
-  const { data, isFetchingNextPage,  hasNextPage, fetchNextPage } = useInfiniteQuery({
+  const { data, isFetchingNextPage,  hasNextPage, fetchNextPage, isLoading, error } = useInfiniteQuery({
     queryKey: ["posts", postId, "comments"],
     queryFn: ({pageParam}) => getData<ApiInfinityResponse<Commment>>({endpoint: `/comments/post/${postId}?offset=${pageParam}&amount=5`}),
 
@@ -39,6 +40,26 @@ export default function CommentsComponent({postId} : {postId: string}){
 
     return () => observer.disconnect();
   }, [hasNextPage, fetchNextPage, isFetchingNextPage]);
+
+  if(isLoading){
+    return (
+      <div className="flex flex-col gap-5">
+        <Skeleton className="bg-(--loading-color) w-40 h-10 rounded" />
+
+        <div className="flex flex-col gap-7 max-h-100  overflow-scroll p-2 h-min">
+          <Skeleton className="bg-(--loading-color) w-full min-h-30 rounded" />
+          <Skeleton className="bg-(--loading-color) w-full min-h-30 rounded" />
+        </div>
+      </div>
+    );
+
+  } else if(error){
+    return (
+      <div className="underline w-full">
+        Something Went Wrong, Comments Unavaliable!
+      </div>
+    );
+  }
 
   return (
     <div className="border-b border-(--border) pb-10">

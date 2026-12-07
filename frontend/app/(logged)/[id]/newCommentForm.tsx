@@ -13,16 +13,19 @@ export default function NewCommentForm({postId} : {postId: string}){
     register,
     handleSubmit,
     formState: {errors, isSubmitting},
-    reset
+    resetField
   } = useForm({
-    resolver: zodResolver(CommentSchema)
+    resolver: zodResolver(CommentSchema),
+    defaultValues: {
+      body: ""
+    }
   });
 
   async function handleNewComment(data: CommentSchemaType){
     const res = await NewCommentAction({data, postId: parseInt(postId)});
-    console.log(res)
+
     if(res.success){
-      reset();
+      resetField("body");
 
       for(const options of [["home", "posts"], [`post-${postId}`], ["posts", postId, "comments"]]){
         queryClient.invalidateQueries({ queryKey: options });
