@@ -1,4 +1,4 @@
-package com.stackup.backend.service;
+package com.stackup.backend.service.user;
 
 import java.util.List;
 import java.util.Map;
@@ -8,13 +8,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.stackup.backend.dto.responses.UserMainProfileDTO;
-import com.stackup.backend.dto.userDTOs.UserDTO;
-import com.stackup.backend.dto.userDTOs.profile.ProfileCommentDTO;
-import com.stackup.backend.dto.userDTOs.profile.ProfileMainInfo;
-import com.stackup.backend.dto.userDTOs.profile.ProfilePostDTO;
+
 import com.stackup.backend.repository.CommentRepository;
 import com.stackup.backend.repository.PostRepository;
 import com.stackup.backend.repository.UserRepository;
+import com.stackup.backend.service.user.dto.UserDTO;
+import com.stackup.backend.service.user.dto.profile.ProfileCommentDTO;
+import com.stackup.backend.service.user.dto.profile.ProfileMainInfo;
+import com.stackup.backend.service.user.dto.profile.ProfilePostDTO;
 
 @Service 
 public class UserService {

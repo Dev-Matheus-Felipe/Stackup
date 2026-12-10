@@ -8,13 +8,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.stackup.backend.dto.userDTOs.profile.ProfileCommentDTO;
 import com.stackup.backend.entity.Comment;
+import com.stackup.backend.service.user.dto.profile.ProfileCommentDTO;
 
 public interface CommentRepository extends JpaRepository<Comment, Long> {
     
     @Query ("""
-        SELECT new com.stackup.backend.dto.userDTOs.profile.ProfileCommentDTO(
+        SELECT new com.stackup.backend.service.user.dto.profile.ProfileCommentDTO(
             c.id,
             c.body,
             c.createdAt,

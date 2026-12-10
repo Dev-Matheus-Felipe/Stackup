@@ -1,4 +1,4 @@
-package com.stackup.backend.service;
+package com.stackup.backend.service.comment;
 
 import java.util.List;
 import java.util.Map;
@@ -13,14 +13,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.stackup.backend.dto.commetDTOs.CommentDTO;
-import com.stackup.backend.dto.commetDTOs.NewCommentDTO;
 import com.stackup.backend.entity.Comment;
 import com.stackup.backend.entity.Post;
 import com.stackup.backend.entity.User;
 import com.stackup.backend.repository.CommentRepository;
 import com.stackup.backend.repository.PostRepository;
 import com.stackup.backend.repository.UserRepository;
+import com.stackup.backend.service.comment.dto.CommentDTO;
+import com.stackup.backend.service.comment.dto.NewCommentDTO;
 
 @Service 
 public class CommentService {

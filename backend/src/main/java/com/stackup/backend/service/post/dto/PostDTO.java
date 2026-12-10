@@ -1,4 +1,4 @@
-package com.stackup.backend.dto.postDTOs;
+package com.stackup.backend.service.post.dto;
 
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.stackup.backend.dto.userDTOs.UserOverviewDTO;
 import com.stackup.backend.entity.Post;
 import com.stackup.backend.entity.Tag;
 import com.stackup.backend.enums.CodeType;
+import com.stackup.backend.service.user.dto.UserOverviewDTO;
 
 public record PostDTO(
     Long id,

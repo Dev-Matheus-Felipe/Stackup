@@ -1,4 +1,4 @@
-package com.stackup.backend.dto.userDTOs.profile;
+package com.stackup.backend.service.user.dto.profile;
 
 import java.time.LocalDate;
 

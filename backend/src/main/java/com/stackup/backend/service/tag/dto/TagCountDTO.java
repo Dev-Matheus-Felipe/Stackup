@@ -1,4 +1,4 @@
-package com.stackup.backend.dto.tagDTOs;
+package com.stackup.backend.service.tag.dto;
 
 public record TagCountDTO(
     Long id,

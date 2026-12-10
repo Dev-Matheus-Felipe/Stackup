@@ -10,20 +10,20 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.stackup.backend.entity.Post;
-import com.stackup.backend.dto.postDTOs.PostOverviewDTO;
-import com.stackup.backend.dto.userDTOs.profile.ProfilePostDTO;
+import com.stackup.backend.service.post.dto.PostOverviewDTO;
+import com.stackup.backend.service.user.dto.profile.ProfilePostDTO;
 
 
 public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query ("""
-        SELECT new com.stackup.backend.dto.postDTOs.PostOverviewDTO(
+        SELECT new com.stackup.backend.service.post.dto.PostOverviewDTO(
             p.id,
             p.title,
             p.body,
             p.createdAt,
             
-            new com.stackup.backend.dto.userDTOs.UserOverviewDTO(
+            new com.stackup.backend.service.user.dto.UserOverviewDTO(
                 a.id,
                 a.username,
                 a.avatar
@@ -54,7 +54,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     
     @Query ("""
-        SELECT new com.stackup.backend.dto.userDTOs.profile.ProfilePostDTO(
+        SELECT new com.stackup.backend.service.user.dto.profile.ProfilePostDTO(
             p.id,
             p.title,
             p.body,

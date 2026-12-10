@@ -1,26 +1,24 @@
-FROM eclipse-temurin:25-jdk-jammy AS java-builder
+# Stage 1: Build
+FROM maven:3.9-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
-COPY /backend ./
+COPY ./backend/pom.xml .
 
-RUN ./mvnw dependency:copy-dependencies
-RUN ./mvnw clean package -Dmaven.test.skip
+RUN mvn -B dependency:go-offline
 
-RUN mkdir -p /output/etc && \
-    echo "spring:x:1000:1000:Spring User:/app:/sbin/nologin" > /output/etc/passwd && \
-    echo "spring:x:1000:" > /output/etc/group
+COPY ./backend/src ./src
+RUN mvn -B package -DskipTests
 
-FROM eclipse-temurin:21-jre AS deps
+# Stage 2: Runtime
+FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-COPY --from=java-builder /output/etc/passwd /etc/passwd
-COPY --from=java-builder /output/etc/group /etc/group
+RUN addgroup -S spring && adduser -S spring -G spring
 
-COPY --from=java-builder /app/target/*.jar app.jar
+COPY --from=build /app/target/*.jar app.jar
 
 USER spring
 
-ENTRYPOINT [ "java", "-jar", "app.jar"]
-
+ENTRYPOINT ["java", "-jar", "app.jar"]

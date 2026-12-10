@@ -1,10 +1,10 @@
-package com.stackup.backend.dto.postDTOs;
+package com.stackup.backend.service.post.dto;
 
 import java.time.LocalDate;
 import java.util.Set;
 
-import com.stackup.backend.dto.userDTOs.UserOverviewDTO;
 import com.stackup.backend.entity.Post;
+import com.stackup.backend.service.user.dto.UserOverviewDTO;
 
 public record PostOverviewDTO(
     Long id,

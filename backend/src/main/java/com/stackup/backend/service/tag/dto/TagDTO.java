@@ -1,4 +1,4 @@
-package com.stackup.backend.dto.tagDTOs;
+package com.stackup.backend.service.tag.dto;
 
 import com.stackup.backend.entity.Tag;
 

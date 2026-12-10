@@ -4,17 +4,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.stackup.backend.dto.postDTOs.NewPostDTO;
 import com.stackup.backend.dto.responses.PostOverviewResponse;
+import com.stackup.backend.entity.AuthUser;
 import com.stackup.backend.entity.User;
 import com.stackup.backend.repository.UserRepository;
-import com.stackup.backend.service.PostService;
+import com.stackup.backend.service.post.PostService;
+import com.stackup.backend.service.post.dto.NewPostDTO;
 
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,13 +34,13 @@ public class PostController {
 
     @GetMapping("/some")
     public ResponseEntity<?> getSomePosts(
-        @AuthenticationPrincipal Jwt jwt,
+        @AuthenticationPrincipal AuthUser userDetails,
         @RequestParam Integer amount, 
         @RequestParam(defaultValue = "0") Integer offset,
         @RequestParam(defaultValue = "false") Boolean tops
     ) {
 
-        PostOverviewResponse res = postService.getXPosts(amount, offset, tops, Long.parseLong(jwt.getSubject()));
+        PostOverviewResponse res = postService.getXPosts(amount, offset, tops, userDetails.getId());
 
         return ResponseEntity.ok().body(Map.of(
             "sucess", true, 
@@ -51,11 +51,11 @@ public class PostController {
 
     @PostMapping("/new")
     public ResponseEntity<?> insertPost(
-        @AuthenticationPrincipal Jwt jwt, 
+        @AuthenticationPrincipal AuthUser userDetails,
         @RequestBody NewPostDTO postDTO
     ) {
         User user = userRepository
-            .findById(Long.parseLong(jwt.getSubject()))
+            .findById(userDetails.getId())
             .orElseThrow(() -> new RuntimeException("User not found"));
 
         return postService.InsertNewPost(postDTO, user);

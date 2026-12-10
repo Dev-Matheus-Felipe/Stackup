@@ -1,9 +1,9 @@
-package com.stackup.backend.dto.postDTOs;
+package com.stackup.backend.service.post.dto;
 
 import java.util.Set;
 
-import com.stackup.backend.dto.tagDTOs.TagSkeletonDTO;
 import com.stackup.backend.enums.CodeType;
+import com.stackup.backend.service.tag.dto.TagSkeletonDTO;
 
 public record NewPostDTO(
     String title,

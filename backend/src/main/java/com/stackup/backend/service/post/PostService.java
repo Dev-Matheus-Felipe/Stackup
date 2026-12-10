@@ -1,4 +1,4 @@
-package com.stackup.backend.service;
+package com.stackup.backend.service.post;
 
 import java.util.List;
 import java.util.Map;
@@ -13,16 +13,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.stackup.backend.dto.postDTOs.NewPostDTO;
-import com.stackup.backend.dto.postDTOs.PostDTO;
-import com.stackup.backend.dto.postDTOs.PostOverviewDTO;
 import com.stackup.backend.dto.responses.PostOverviewResponse;
-import com.stackup.backend.dto.tagDTOs.TagSkeletonDTO;
 import com.stackup.backend.entity.Post;
 import com.stackup.backend.entity.Tag;
 import com.stackup.backend.entity.User;
 import com.stackup.backend.interfaces.PostsTags;
 import com.stackup.backend.repository.PostRepository;
+import com.stackup.backend.service.post.dto.NewPostDTO;
+import com.stackup.backend.service.post.dto.PostDTO;
+import com.stackup.backend.service.post.dto.PostOverviewDTO;
+import com.stackup.backend.service.tag.TagSevice;
+import com.stackup.backend.service.tag.dto.TagSkeletonDTO;
 
 @Service 
 public class PostService {

@@ -1,4 +1,4 @@
-package com.stackup.backend.service;
+package com.stackup.backend.service.tag;
 
 import java.util.List;
 import java.util.Set;
@@ -9,11 +9,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
-import com.stackup.backend.dto.tagDTOs.TagCountDTO;
 import com.stackup.backend.entity.Tag;
 import com.stackup.backend.interfaces.PostsTags;
 import com.stackup.backend.interfaces.TagCount;
 import com.stackup.backend.repository.TagRepository;
+import com.stackup.backend.service.tag.dto.TagCountDTO;
 
 @Service 
 public class TagSevice {

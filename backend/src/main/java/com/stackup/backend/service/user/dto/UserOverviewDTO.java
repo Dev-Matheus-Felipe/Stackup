@@ -1,4 +1,4 @@
-package com.stackup.backend.dto.userDTOs;
+package com.stackup.backend.service.user.dto;
 
 import com.stackup.backend.entity.User;
 

@@ -1,4 +1,4 @@
-package com.stackup.backend.service;
+package com.stackup.backend.service.auth;
 
 import java.util.Map;
 import java.util.UUID;
@@ -8,13 +8,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.stackup.backend.dto.auth.LoginDTO;
-import com.stackup.backend.dto.auth.RegisterDTO;
 import com.stackup.backend.entity.User;
 import com.stackup.backend.repository.UserRepository;
+import com.stackup.backend.service.TokenService;
+import com.stackup.backend.service.auth.dto.LoginDTO;
+import com.stackup.backend.service.auth.dto.RegisterDTO;
 
 @Service 
-public class AuthService {
+public class AuthService  {
     private final UserRepository userRepository;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;

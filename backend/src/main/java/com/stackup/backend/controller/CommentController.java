@@ -4,12 +4,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.stackup.backend.dto.commetDTOs.NewCommentDTO;
-import com.stackup.backend.service.CommentService;
+import com.stackup.backend.entity.AuthUser;
+import com.stackup.backend.service.comment.CommentService;
+import com.stackup.backend.service.comment.dto.NewCommentDTO;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,13 +41,11 @@ public class CommentController {
 
     @PostMapping("/new")
     public ResponseEntity<?> postMethodName(
-        @AuthenticationPrincipal Jwt jwt,
+        @AuthenticationPrincipal AuthUser userDetails,
         @RequestBody NewCommentDTO commentDTO
     ) {
 
-        Long userId = Long.parseLong(jwt.getSubject());
-                
-        return commentService.insertNewPost(userId, commentDTO);
+        return commentService.insertNewPost(userDetails.getId(), commentDTO);
     }
     
     

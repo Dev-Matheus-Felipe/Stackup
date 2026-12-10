@@ -2,11 +2,12 @@ package com.stackup.backend.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.stackup.backend.service.UserService;
+import com.stackup.backend.entity.AuthUser;
+import com.stackup.backend.service.user.UserService;
+
 import org.springframework.web.bind.annotation.GetMapping;
 
 
@@ -23,10 +24,8 @@ public class UserController {
 
 
     @GetMapping("/my-profile")
-    public ResponseEntity<?> getProfile(@AuthenticationPrincipal Jwt jwt){
-        Long id = Long.parseLong(jwt.getSubject());
-
-        return userService.getProfileData(id);
+    public ResponseEntity<?> getProfile(@AuthenticationPrincipal AuthUser userDetails){
+        return userService.getProfileData(userDetails.getId());
     }
 
     

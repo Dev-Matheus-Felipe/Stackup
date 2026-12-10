@@ -1,11 +1,11 @@
-package com.stackup.backend.dto.commetDTOs;
+package com.stackup.backend.service.comment.dto;
 
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.stackup.backend.dto.userDTOs.UserOverviewDTO;
 import com.stackup.backend.entity.Comment;
+import com.stackup.backend.service.user.dto.UserOverviewDTO;
 
 public record CommentDTO(
     Long id,

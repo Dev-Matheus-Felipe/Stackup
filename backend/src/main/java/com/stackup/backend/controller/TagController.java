@@ -4,17 +4,16 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.stackup.backend.dto.tagDTOs.TagCountDTO;
+import com.stackup.backend.entity.AuthUser;
 import com.stackup.backend.interfaces.TagCount;
-import com.stackup.backend.service.TagSevice;
-
+import com.stackup.backend.service.tag.TagSevice;
+import com.stackup.backend.service.tag.dto.TagCountDTO;
 
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
@@ -35,9 +34,8 @@ public class TagController {
     }
 
     @GetMapping("/my-profile")
-    public ResponseEntity<?> getMethodName(@AuthenticationPrincipal Jwt jwt) {
-        Long userId = Long.parseLong(jwt.getSubject());
-        List<TagCountDTO> tags = tagSevice.getProfileTags(userId);
+    public ResponseEntity<?> getMethodName(@AuthenticationPrincipal AuthUser userDetails) {
+        List<TagCountDTO> tags = tagSevice.getProfileTags(userDetails.getId());
 
         return ResponseEntity.ok().body(Map.of("success", true, "data", tags));
     }       

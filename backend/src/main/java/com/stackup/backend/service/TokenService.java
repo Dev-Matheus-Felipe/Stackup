@@ -1,40 +1,63 @@
 package com.stackup.backend.service;
 
-import java.time.Instant;
+import java.util.Date;
 
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import javax.crypto.SecretKey;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.stackup.backend.entity.User;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+
 @Service 
 public class TokenService {
 
-    private final JwtEncoder jwtEncoder;
+    @Value("${JWT_TOKEN}")
+    private String secret;
 
-    public TokenService(JwtEncoder jwtEncoder){
-        this.jwtEncoder = jwtEncoder;
-    }
+    // Create a new Token
 
     public String createToken(User user){
-        Instant now = Instant.now();
+        SecretKey secretKey = getSecretKey();
 
-        JwtClaimsSet claimsSet = JwtClaimsSet.builder()
+        String jws = Jwts.builder()
             .subject(user.getId().toString())
             .claim("avatar", user.getAvatar())
             .claim("username", user.getUsername())
-            .issuer("stackup")
-            .issuedAt(now)
-            .expiresAt(now.plusSeconds(3600 * 8))
-            .build();
+            .issuer("Stackup")
+            .expiration(new Date(System.currentTimeMillis() + 3500 * 1000L))   
+            .issuedAt(new Date())
+            .signWith(secretKey)
+            .compact();
 
-        JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();
-        JwtEncoderParameters params = JwtEncoderParameters.from(jwsHeader, claimsSet);
-        
-        return jwtEncoder.encode(params).getTokenValue();
+        return jws;
+    }
+
+    // Read Token Clains
+
+    public Claims readTokenClaims(String token){
+        SecretKey secretKey = getSecretKey();
+       
+        try {
+            return Jwts.parser()
+            .verifyWith(secretKey)
+            .build()
+            .parseSignedClaims(token)
+            .getPayload();
+
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    // Get Secret Key
+
+    public SecretKey getSecretKey(){
+        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
     }
 }

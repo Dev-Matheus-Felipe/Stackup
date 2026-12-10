@@ -1,4 +1,4 @@
-package com.stackup.backend.dto.commetDTOs;
+package com.stackup.backend.service.comment.dto;
 
 public record NewCommentDTO(
     String body,

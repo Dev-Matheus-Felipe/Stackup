@@ -1,4 +1,4 @@
-package com.stackup.backend.dto.auth;
+package com.stackup.backend.service.auth.dto;
 
 public record RegisterDTO(
     String name,

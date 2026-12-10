@@ -6,8 +6,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.stackup.backend.dto.postDTOs.NewPostDTO;
 import com.stackup.backend.enums.CodeType;
+import com.stackup.backend.service.post.dto.NewPostDTO;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

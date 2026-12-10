@@ -7,7 +7,7 @@ import java.util.Set;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
-import com.stackup.backend.dto.commetDTOs.NewCommentDTO;
+import com.stackup.backend.service.comment.dto.NewCommentDTO;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

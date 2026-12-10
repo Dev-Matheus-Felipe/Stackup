@@ -8,10 +8,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.stackup.backend.dto.tagDTOs.TagCountDTO;
 import com.stackup.backend.entity.Tag;
 import com.stackup.backend.interfaces.PostsTags;
 import com.stackup.backend.interfaces.TagCount;
+import com.stackup.backend.service.tag.dto.TagCountDTO;
 
 
 public interface TagRepository  extends JpaRepository<Tag, Long> {
@@ -43,7 +43,7 @@ public interface TagRepository  extends JpaRepository<Tag, Long> {
 
 
     @Query("""
-        SELECT new com.stackup.backend.dto.tagDTOs.TagCountDTO(
+        SELECT new com.stackup.backend.service.tag.dto.TagCountDTO(
             t.id,
             t.name,
             count(p),
