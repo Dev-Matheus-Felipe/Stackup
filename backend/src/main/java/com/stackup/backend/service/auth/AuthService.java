@@ -131,7 +131,7 @@ public class AuthService  {
             
         }
 
-        log.debug("LOOGED");
+        log.debug("LOOGED IN");
         token = tokenService.createStackupToken(userDB);
         return new ApiLoginResponse(true, "Logged sucessfully.", token);
     }
