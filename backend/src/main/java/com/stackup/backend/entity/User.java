@@ -38,6 +38,10 @@ public class User {
     @Column (unique = true, length = 250, nullable = false)
     private String email;
 
+    @Generated(event = EventType.INSERT)
+    @Column (insertable = false, name = "email_verified")
+    private Boolean emailVerified;
+    
     @Column (length = 250, nullable = false)
     private String password;
     

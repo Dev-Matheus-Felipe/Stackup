@@ -22,15 +22,35 @@ public class TokenService {
 
     // Create a new Token
 
-    public String createToken(User user){
+    public String createStackupToken(User user){
         SecretKey secretKey = getSecretKey();
 
         String jws = Jwts.builder()
             .subject(user.getId().toString())
+            
             .claim("avatar", user.getAvatar())
             .claim("username", user.getUsername())
+            .claim("email_verified", user.getEmailVerified())
+
             .issuer("Stackup")
             .expiration(new Date(System.currentTimeMillis() + 3500 * 1000L))   
+            .issuedAt(new Date())
+            .signWith(secretKey)
+            .compact();
+
+        return jws;
+    }
+
+    public String createCodeToken(User user){
+         SecretKey secretKey = getSecretKey();
+
+         String jws = Jwts.builder()
+            .subject(user.getId().toString())
+            
+            .claim("email_verified", user.getEmailVerified())
+
+            .issuer("Stackup")
+            .expiration(new Date(System.currentTimeMillis() + 60 * 1000L * 3))   
             .issuedAt(new Date())
             .signWith(secretKey)
             .compact();

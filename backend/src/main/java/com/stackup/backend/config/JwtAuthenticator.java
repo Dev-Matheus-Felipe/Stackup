@@ -6,7 +6,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -44,7 +43,7 @@ public class JwtAuthenticator extends OncePerRequestFilter {
             if(claims != null){
                 userRepository.findById(Long.parseLong(claims.getSubject())).ifPresent(user -> {
                     SecurityContext context = SecurityContextHolder.createEmptyContext();
-                    UserDetails userDetails = new AuthUser(user);
+                    AuthUser userDetails = new AuthUser(user);
 
                     Authentication authentication =
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
