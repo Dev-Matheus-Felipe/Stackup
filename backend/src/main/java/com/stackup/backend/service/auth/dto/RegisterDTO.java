@@ -18,7 +18,7 @@ public record RegisterDTO(
     @Size(min = 8, max = 250, message= "Invalid size!")
     String password
 ) {
-    public RegisterDTO{
+    public RegisterDTO {
         name = name == null ? null : name.trim();
         email = email == null ? null : email.trim();
         password = password == null ? null : password.trim();

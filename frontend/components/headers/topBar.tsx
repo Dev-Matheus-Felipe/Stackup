@@ -52,8 +52,8 @@ export default function TopBar(){
 }
 
 async function PrivateContent(){
-  const data = await getTokenData();
-
+  const data = await getTokenData({cookie_name: "stackup_token"});
+  
   const avatar = data.avatar.startsWith("https://") 
     ? data.avatar
     : getUserIconColor({number: data.avatar});

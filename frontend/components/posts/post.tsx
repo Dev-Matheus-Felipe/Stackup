@@ -22,7 +22,7 @@ export default function PostComponent({postId} : {postId: string}){
     staleTime: 1000 * 60 * 2
   });
 
-  const failed = !isLoading && (error || !res?.success);
+  const failed = !isLoading && (error || !res?.ok);
 
   useEffect(() => {
     if (failed) router.push("/");

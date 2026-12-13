@@ -11,7 +11,6 @@ import { CommentProfile } from "@/types/comments";
 import { getTime } from "date-fns";
 import { ApiDataResponse } from "@/types/api";
 import ErrorMessage from "@/components/ui/errorMessage";
-import ProfileLoading from "./loading";
 
 async function getProfileData({userId} : {userId: string}){
   return await Promise.all([
@@ -21,12 +20,12 @@ async function getProfileData({userId} : {userId: string}){
 }
 
 export default async function Profile(){
-  const {sub} = await getTokenData();
+  const {sub} = await getTokenData({cookie_name: "stackup_token"});
   if(!sub) redirect("/auth");
 
   const [userData, userTags] = await getProfileData({userId: sub});
   
-  if(!userData.success || !userTags.success){
+  if(!userData.ok || !userTags.ok){
     return (
       <div className="w-full h-full flex lg:items-center max-lg:pt-20 justify-center">
         <ErrorMessage 

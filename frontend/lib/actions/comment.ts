@@ -2,18 +2,20 @@
 
 import { updateTag } from "next/cache";
 import apiFetch from "../apiFetch";
-import { getToken, getTokenData } from "../token";
+import { getCookie } from "../token";
 import { ApiResponse } from "@/types/api";
 import { CommentSchema, CommentSchemaType } from "../zod/commentSchema";
+import { jwtDecode } from "jwt-decode";
+import { MyToken } from "@/types/token";
 
 export async function NewCommentAction({data, postId} : {data: CommentSchemaType, postId: number}): Promise<ApiResponse> {
     const validData = CommentSchema.safeParse(data);
 
     if(validData.error){
-        return {success: false, message: validData.error.message};
+        return {status: 400, ok: false, message: validData.error.message};
     }
 
-    const token = await getToken();
+    const token = await getCookie({cookie_name: "stackup_token"});
 
     const options: RequestInit = {
         method: "POST",
@@ -22,8 +24,8 @@ export async function NewCommentAction({data, postId} : {data: CommentSchemaType
 
     const res = await apiFetch<ApiResponse>({endpoint: "/comments/new", options, token});
     
-    if(res.success){
-        const data = await getTokenData();
+    if(res.ok && token){
+        const data = jwtDecode<MyToken>(token);
         updateTag(`user-${data.sub}`);
     }
 

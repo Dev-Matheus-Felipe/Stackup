@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import apiFetch from "../apiFetch"
-import { getToken } from "../token";
+import { getCookie } from "../token";
 import { cacheLife, cacheTag } from "next/cache";
 
 type cacheTimeType = "days" | "hours" | "minutes" | "seconds" | "max";
@@ -36,7 +36,7 @@ export async function getData<T>({
   cache?: {tag: string, time: cacheTimeType},
 
 }): Promise<T> {
-  const token = await getToken();
+  const token = await getCookie({cookie_name: "stackup_token"});
   
   if(cache){
     return await getCached<T>({endpoint, cache, token});

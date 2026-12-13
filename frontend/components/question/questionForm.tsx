@@ -54,8 +54,8 @@ export default function QuestionForm(){
     
     const res = await NewQuestionAction({data});
 
-    if(!res.success){
-      toast.error("Something went wrong, please try again later!", {id: loading});
+    if(!res.ok){
+      toast.error(res.message, {id: loading});
       return;
       
     }

@@ -7,29 +7,37 @@ import { MyToken } from "../types/token";
 
 const NODE_ENV = process.env.NODE_ENV;
 
-export async function getToken(): Promise<string | null> {
+export async function getCookie({cookie_name} : {cookie_name: string}): Promise<string | null> {
 	const c = await cookies();
 
-	return c.get("stackup_token")?.value || null;
+	return c.get(cookie_name)?.value || null;
 }
 
-export async function setToken({token} : {token: string}) {
+export async function setCookie({
+	name,
+	token,
+	duration
+} : {
+	name: string,
+	token: string,
+	duration: number
+}) {
 	const c = await cookies();
 
-	c.set("stackup_token", token, {
+	c.set(name, token, {
 		httpOnly: true,
 		sameSite: "lax",
 		secure: NODE_ENV == "production" ? true : false,
-		maxAge: 3600 * 8,
+		maxAge: duration,
 		path: "/"
 	});
 }
 
 
-export async function getTokenData(): Promise<MyToken> {
-	const token = await getToken();
+export async function getTokenData({cookie_name} : {cookie_name: string}): Promise<MyToken> {
+	const cookie = await getCookie({cookie_name});
 
-	if(token == null) redirect("/auth");
+	if(cookie == null) redirect("/auth");
 	  
-	return jwtDecode(token);
+	return jwtDecode(cookie);
 }

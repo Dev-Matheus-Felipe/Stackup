@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.stackup.backend.entity.User;
 import com.stackup.backend.entity.UserVerification;
+import com.stackup.backend.enums.TokenType;
 import com.stackup.backend.exception.ApiException;
 import com.stackup.backend.repository.UserRepository;
 import com.stackup.backend.repository.UserVerificationRepository;
@@ -65,7 +66,7 @@ public class AuthService  {
                 });
 
                 // code not expired
-                if(userVerification.getExpiresAt().isAfter(LocalDateTime.now())){
+                if(userVerification.getExpiresAt().isAfter(LocalDateTime.now()) && userVerification.getAttempts() > 0){
                     throw new ApiException(HttpStatus.CONFLICT, "You already have a pending registration!");
                 } 
             }
@@ -74,7 +75,7 @@ public class AuthService  {
 
             // send another code
             String token = mailService.sendCode(userDB);
-            return new ApiLoginResponse(true, "New code sent.", token);
+            return new ApiLoginResponse("New code sent.", token, TokenType.PENDING);
         }
 
         log.debug("CREATING USER...");
@@ -90,7 +91,7 @@ public class AuthService  {
             User newUser = userRepository.save( new User(user.name(), username, user.email(), encryptedPassword) );
             
             String token = mailService.sendCode(newUser);
-            return new ApiLoginResponse(true, "Code sent", token);
+            return new ApiLoginResponse("Code sent", token, TokenType.PENDING);
 
         } catch (Exception e) {
             log.warn("COULDN'T SEND THE CODE");
@@ -127,12 +128,12 @@ public class AuthService  {
                 : tokenService.createCodeToken(userDB);
 
             log.debug("SENDING CODE...");
-            return new ApiLoginResponse(false, "Email not verified!", token);
+            return new ApiLoginResponse("Email not verified!", token, TokenType.PENDING);
             
         }
 
         log.debug("LOOGED IN");
         token = tokenService.createStackupToken(userDB);
-        return new ApiLoginResponse(true, "Logged sucessfully.", token);
+        return new ApiLoginResponse("Logged sucessfully.", token, TokenType.ACCESS);
     }
 }

@@ -2,8 +2,9 @@
 
 import { LoginSchema, LoginSchemaType, RegisterSchema, RegisterSchemaType } from "../zod/authSchemas";
 import apiFetch from "../apiFetch";
-import { setToken } from "../token";
+import { setCookie } from "../token";
 import { ApiAuthResponse } from "@/types/api";
+import { TokenType } from "@/types/token";
 
 export async function authAction({
   data,
@@ -13,12 +14,12 @@ export async function authAction({
   data: RegisterSchemaType | LoginSchemaType,
   type: "register" | "login",
 
-}): Promise<{ok: boolean, message: string}> {
+}): Promise<{status: number, ok: boolean, message: string, tokenType: TokenType | null}> {
 
   const validBody = (type == "register" ? RegisterSchema : LoginSchema).safeParse(data);
 
   if(validBody.error) {
-    return {ok: false, message: "Invalid credentials!"};
+    return {status: 401, ok: false, message: "Invalid credentials!", tokenType: null};
   }
 
   const options = {
@@ -27,13 +28,22 @@ export async function authAction({
   };
 
   const res = await apiFetch<ApiAuthResponse>({endpoint: `/auth/${type}`, options, token: null});
-  
-  if(res.success && res.token){
-    await setToken({token: res.token});
+
+
+  if(res.ok && res.token){
+    await setCookie({
+      name: res.tokenType == "ACCESS" ? "stackup_token" : "stackup_code_verification", 
+      token: res.token, 
+      duration: res.tokenType == "ACCESS" ? 3600 * 8 : 60 * 5, 
+    });
   }
+
+  const {status, message, tokenType} = res;
   
   return {
-    ok: res.success,
-    message: res.message,
+    ok: res.status == 200,
+    status,
+    message,
+    tokenType,
   };
 }

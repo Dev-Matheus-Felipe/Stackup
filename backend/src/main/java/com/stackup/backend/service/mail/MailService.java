@@ -19,6 +19,7 @@ import org.springframework.web.util.HtmlUtils;
 
 import com.stackup.backend.entity.User;
 import com.stackup.backend.entity.UserVerification;
+import com.stackup.backend.enums.TokenType;
 import com.stackup.backend.exception.ApiException;
 import com.stackup.backend.repository.UserRepository;
 import com.stackup.backend.repository.UserVerificationRepository;
@@ -76,7 +77,7 @@ public class MailService {
 			return message;
 
 		} catch (IOException e) {
-			throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR,"Could not load email template!");
+			throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not load email template!");
 		}
 	}
 
@@ -135,19 +136,19 @@ public class MailService {
 
 		if(userVerification.getAttempts() <= 0){
 			log.warn("USER OUT OF ATTEMPTS");
-			return new ApiLoginResponse(false, "Your out of attempts, please generate a new code!.", null);
+			return new ApiLoginResponse(false, "Your out of attempts, please generate a new code!.", null, null);
 
 		} else if(userVerification.getExpiresAt().isBefore(LocalDateTime.now())){
 			log.warn("CODE EXPIRED");
 
 			String token = sendCode(user);
-			return new ApiLoginResponse(false, "Code expired, new code's sent.", token);
+			return new ApiLoginResponse("Code expired, new code's sent.", token, TokenType.PENDING);
 
 		} else if(!passwordEncoder.matches(code, userVerification.getHashCode())){
 			log.warn("WRONG CODE");
 
 			userVerification.setAttempts( userVerification.getAttempts() - 1);
-			return new ApiLoginResponse(false, "Invalid Code!", null);
+			return new ApiLoginResponse(false, "Invalid Code!", null, null);
 		}
 
 
@@ -158,7 +159,7 @@ public class MailService {
 		user.setEmailVerified(true);
 		userVerificationRepository.delete(userVerification);
 
-		return new ApiLoginResponse(true, "Logged sucessfully.", token);
+		return new ApiLoginResponse("Logged sucessfully.", token, TokenType.ACCESS);
 	}
 
 }

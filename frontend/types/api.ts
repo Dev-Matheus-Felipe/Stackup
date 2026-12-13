@@ -1,5 +1,8 @@
+import { TokenType } from "./token"
+
 export interface ApiResponse {
-    success: boolean,
+    ok: boolean,
+    status: number,
     message: string,
 }
 
@@ -8,6 +11,7 @@ export interface ApiDataResponse<T> extends ApiResponse {
 }
 
 export interface ApiAuthResponse extends ApiResponse {
+    tokenType: TokenType,
     token: string
 }
 

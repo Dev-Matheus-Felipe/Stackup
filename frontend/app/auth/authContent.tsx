@@ -6,7 +6,7 @@ import { authAction } from "@/lib/actions/auth";
 import { useForm } from "react-hook-form";
 import { useState } from "react"
 import { Eye, EyeOff, LibraryBig, LoaderIcon } from "lucide-react";
-import { redirect } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "cn";
 
@@ -49,6 +49,7 @@ const authMethods: Record<FormStateType["type"], FormStateType> = {
 };
 
 export default function AuthContent(){
+  const router = useRouter();
 
   // (LOGIN OR REGISTER) STATES
   const [formState, setFormState] = useState<FormStateType["type"]>("login");
@@ -67,22 +68,25 @@ export default function AuthContent(){
     resolver: zodResolver(selectedAuth.schema)
   });
 
-
   const handleAuth = async (data: LoginSchemaType | RegisterSchemaType) => {
     const loading = toast.loading("Logging in...");
 
     const res = await authAction({data, type: selectedAuth.type});
+    console.log(res);
 
-    if(res.ok){
+    if(res.ok && res.tokenType){
       toast.success(res.message, {id: loading});
-      redirect("/");
-    }
+      
+      router.replace(res.tokenType == "ACCESS" ? "/" : "/auth/code-verification");
 
-    else {
-      toast.error(res.message, {id: loading});
+      return;
+      
+    } else if(res.status == 401){
       setError("email", {type: "validate", message: "Wrong email or password!"});
       setError("password", {type: "validate", message: "Wrong email or password!"});
     }
+
+    toast.error(res.message, {id: loading});
   };
 
 

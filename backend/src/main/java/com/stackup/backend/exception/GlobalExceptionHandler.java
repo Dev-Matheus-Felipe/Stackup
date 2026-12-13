@@ -17,7 +17,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity
             .status(ex.getStatus())
             .body(Map.of(
-                "success", false,
+                "ok", false,
                 "message", ex.getMessage()
             ));
     }

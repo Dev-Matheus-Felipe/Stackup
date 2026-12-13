@@ -127,7 +127,7 @@ export default function Home() {
 // MAIN BANNER
 
 async function BannerWapper(){  
-  const data = await getTokenData();
+  const data = await getTokenData({cookie_name: "stackup_token"});
 
   const firstName = data.username.split("-")[0];
   const name = firstName.charAt(0).toUpperCase() + firstName.slice(1);

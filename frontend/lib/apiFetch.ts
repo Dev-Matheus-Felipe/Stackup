@@ -22,10 +22,12 @@ export default async function apiFetch<T>({
     ...(options.headers && {...options.headers} as Record<string, string>)
   }
 
-  const res =  await fetch(full_endpoint, { 
+  const apiRes =  await fetch(full_endpoint, { 
     ...options,
     headers, 
   });
 
-  return await res.json() as T;
+  const res =  await apiRes.json() as T;
+  
+  return { status: apiRes.status, ...res };
 }

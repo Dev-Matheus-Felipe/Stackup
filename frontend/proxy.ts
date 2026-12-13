@@ -1,20 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export default function proxy(req: NextRequest){
-  const token = req.cookies.get("stackup_token")?.value;
-  const { pathname } = req.nextUrl;
+export default function proxy(req: NextRequest) {
+    const token = req.cookies.get("stackup_token")?.value;
+    const code_token = req.cookies.get("stackup_code_verification")?.value;
+    const { pathname } = req.nextUrl;
 
-  if(pathname.startsWith("/auth") && token){
-    return NextResponse.redirect(new URL("/", req.url));
-  
-  } else if(!pathname.startsWith("/auth") && !token){
-    return NextResponse.redirect(new URL("/auth", req.url));
-  }
+    if (pathname.startsWith("/auth") && token) {
+        return NextResponse.redirect(new URL("/", req.url));
+    }
 
-  return NextResponse.next();
+    /*if (pathname.startsWith("/auth/code-verification") && !code_token) {
+        return NextResponse.redirect(new URL("/auth", req.url));
+    }*/
+
+    // Usuário não autenticado não acessa páginas privadas
+    if (!pathname.startsWith("/auth") && !token) {
+        return NextResponse.redirect(new URL("/auth", req.url));
+    }
+
+    return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)"],
-
+    matcher: ["/((?!_next/static|_next/image|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)"],
 };
