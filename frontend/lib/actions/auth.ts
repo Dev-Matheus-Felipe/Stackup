@@ -3,7 +3,7 @@
 import { LoginSchema, LoginSchemaType, RegisterSchema, RegisterSchemaType } from "../zod/authSchemas";
 import apiFetch from "../apiFetch";
 import { setCookie } from "../token";
-import { ApiAuthResponse } from "@/types/api";
+import { ApiAuthResponse, AuthErros } from "@/types/api";
 import { TokenType } from "@/types/token";
 
 export async function authAction({
@@ -14,7 +14,7 @@ export async function authAction({
   data: RegisterSchemaType | LoginSchemaType,
   type: "register" | "login",
 
-}): Promise<{status: number, ok: boolean, message: string, tokenType: TokenType | null}> {
+}): Promise<{status: number, ok: boolean, message: string, tokenType: TokenType | null, erros?: AuthErros}> {
 
   const validBody = (type == "register" ? RegisterSchema : LoginSchema).safeParse(data);
 
@@ -38,12 +38,13 @@ export async function authAction({
     });
   }
 
-  const {status, message, tokenType} = res;
+  const {status, message, tokenType, erros} = res;
   
   return {
     ok: res.status == 200,
     status,
     message,
     tokenType,
+    erros
   };
 }

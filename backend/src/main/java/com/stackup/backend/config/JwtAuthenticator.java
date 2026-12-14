@@ -38,7 +38,7 @@ public class JwtAuthenticator extends OncePerRequestFilter {
 		String header = request.getHeader("Authorization"); 
 
         if(header != null && header.startsWith("Bearer ")){
-            Claims claims = tokenService.readTokenClaims( header.substring(7));
+            Claims claims = tokenService.readTokenClaims(header.substring(7));
             
             if(claims != null){
                 userRepository.findById(Long.parseLong(claims.getSubject())).ifPresent(user -> {

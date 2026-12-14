@@ -19,7 +19,6 @@ import com.stackup.backend.service.auth.dto.LoginDTO;
 import com.stackup.backend.service.auth.dto.RegisterDTO;
 import com.stackup.backend.service.mail.MailService;
 
-import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 
 @Service 
@@ -50,29 +49,26 @@ public class AuthService  {
         this.mailService = mailService;
     }
 
-    @Transactional
     public ApiLoginResponse RegisterUser(RegisterDTO user){
         User userDB = userRepository.findByEmail(user.email()).orElse(null);
 
         // an user with this email
         if(userDB != null){
-            
-            // there is not a valid user
-            if(!userDB.getEmailVerified()){
+            if(Boolean.TRUE.equals(userDB.getEmailVerified())){
                 log.warn("USER ALREADY EXISTS AND HAS NO EMAIL VERIFIED");
-
-                UserVerification userVerification = userVerificationRepository.findById(userDB.getId()).orElseThrow(() -> {
-                    throw new ApiException(HttpStatus.NOT_FOUND, "User not found!");
-                });
-
-                // code not expired
-                if(userVerification.getExpiresAt().isAfter(LocalDateTime.now()) && userVerification.getAttempts() > 0){
-                    throw new ApiException(HttpStatus.CONFLICT, "You already have a pending registration!");
-                } 
+                throw new ApiException(HttpStatus.CONFLICT, "Email is already registered!");
             }
 
-            log.warn("USER ALREADY EXISTS AND HAS EMAIL VERIFIED ");
+            UserVerification userVerification = userVerificationRepository.findByUserId(userDB.getId()).orElseThrow(() -> {
+                throw new ApiException(HttpStatus.NOT_FOUND, "User not found!");
+            });
 
+            // code not expired
+            if(userVerification.getExpiresAt().isAfter(LocalDateTime.now()) && userVerification.getAttempts() > 0){
+                log.warn("USER ALREADY EXISTS AND HAS EMAIL VERIFIED ");
+                throw new ApiException(HttpStatus.CONFLICT, "You already have a pending registration!");
+            } 
+            
             // send another code
             String token = mailService.sendCode(userDB);
             return new ApiLoginResponse("New code sent.", token, TokenType.PENDING);
@@ -86,23 +82,30 @@ public class AuthService  {
         String base = user.name().split("\\s+")[0];
         String username = base.substring(0, Math.min(9, base.length())) + "-" + UUID.randomUUID().toString().substring(0, 10);
 
-        try {
-            log.debug("SENDING CODE...");
-            User newUser = userRepository.save( new User(user.name(), username, user.email(), encryptedPassword) );
-            
-            String token = mailService.sendCode(newUser);
-            return new ApiLoginResponse("Code sent", token, TokenType.PENDING);
+        User newUser = userRepository.save( new User(user.name(), username, user.email(), encryptedPassword) );
+        
+        log.debug("SENDING CODE...");
+        String token = mailService.sendCode(newUser);
 
-        } catch (Exception e) {
-            log.warn("COULDN'T SEND THE CODE");
-            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong, please try again later!");
-        }
+        return new ApiLoginResponse("Code sent.", token, TokenType.PENDING);
     }
 
     // ------------------------------------------------------------------------------------------------- //
 
     public ApiLoginResponse VerifyUserCode(String code, Long userId){
         return mailService.ValidCode(code, userId);
+    }
+
+    // ------------------------------------------------------------------------------------------------- //
+
+    public String getNewCode(User user){
+        log.debug("VERIFYING");
+        if(Boolean.TRUE.equals(user.getEmailVerified())){
+            throw new ApiException(HttpStatus.CONFLICT, "Email is already registered!");
+        }
+        
+        log.debug("SENDING ANOTHER CODE");
+        return mailService.sendCode(user);
     }
 
     // ------------------------------------------------------------------------------------------------- //
@@ -114,26 +117,26 @@ public class AuthService  {
         if(userDB == null || !passwordEncoder.matches(user.password(), userDB.getPassword())){
             log.warn("INVALID CREDENTIALS");
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid Credentials");
-        
         }
 
         // email not verified then generates a new code and returns to the frontend
-        if(!userDB.getEmailVerified()){
+        if(Boolean.FALSE.equals(userDB.getEmailVerified())){
             UserVerification userVerification = userVerificationRepository.findById(userDB.getId()).orElse(null);
 
-            Boolean generateCode = userVerification == null || userVerification.getExpiresAt().isBefore(LocalDateTime.now());
-       
-            token = generateCode 
+            Boolean shouldGenerateCode = 
+                (userVerification == null || userVerification.getExpiresAt().isBefore(LocalDateTime.now())) || userVerification.getAttempts() <= 0;
+ 
+            token = shouldGenerateCode 
                 ? mailService.sendCode(userDB)
-                : tokenService.createCodeToken(userDB);
+                : tokenService.createCodeToken(userDB, userVerification.getExpiresAt());
 
             log.debug("SENDING CODE...");
             return new ApiLoginResponse("Email not verified!", token, TokenType.PENDING);
-            
         }
 
         log.debug("LOOGED IN");
         token = tokenService.createStackupToken(userDB);
+
         return new ApiLoginResponse("Logged sucessfully.", token, TokenType.ACCESS);
     }
 }

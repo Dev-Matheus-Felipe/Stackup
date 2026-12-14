@@ -6,8 +6,8 @@ import { CodeVerificationSchema, CodeVerificationSchemaType } from "../zod/codeV
 import { getCookie, setCookie } from "../token";
 import { TokenType } from "@/types/token";
 
-export default async function CodeVerificationAction({data} : {data: CodeVerificationSchemaType})
-  : Promise<{status: number, ok: boolean, message: string, tokenType: TokenType | null}>{
+export async function CodeVerificationAction({data} : {data: CodeVerificationSchemaType})
+  : Promise<{status: number, ok: boolean, message: string, tokenType: TokenType | null}> {
 
   const validBody = CodeVerificationSchema.safeParse(data);
   
@@ -40,4 +40,23 @@ export default async function CodeVerificationAction({data} : {data: CodeVerific
     message,
     tokenType,
   };
+}
+
+
+export async function SendNewCode(): Promise<{ok: boolean, status: number, message: string}>{
+  const token = await getCookie({cookie_name: "stackup_code_verification"});
+
+  const res = await apiFetch<ApiAuthResponse>({endpoint: "/auth/new-code", options: {method: "POST"}, token});
+  
+  if(res.ok && res.token){
+    await setCookie({name: "stackup_code_verification", token: res.token, duration: 60 * 5});
+  }
+
+  const {status, message} = res;
+
+  return {
+    ok: res.status == 200,
+    status,
+    message
+  }
 }

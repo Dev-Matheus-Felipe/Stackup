@@ -6,7 +6,7 @@ import { authAction } from "@/lib/actions/auth";
 import { useForm } from "react-hook-form";
 import { useState } from "react"
 import { Eye, EyeOff, LibraryBig, LoaderIcon } from "lucide-react";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "cn";
 
@@ -78,10 +78,17 @@ export default function AuthContent(){
       toast.success(res.message, {id: loading});
       
       router.replace(res.tokenType == "ACCESS" ? "/" : "/auth/code-verification");
-
       return;
-      
-    } else if(res.status == 401){
+    }
+
+    if(res.erros){
+      const errosList = Object.entries(res.erros) as ["password" | "name" | "email", string][];
+
+      for (const [name, message] of errosList) {
+        setError(name, { type: "validate", message });
+      }
+
+    } else {
       setError("email", {type: "validate", message: "Wrong email or password!"});
       setError("password", {type: "validate", message: "Wrong email or password!"});
     }

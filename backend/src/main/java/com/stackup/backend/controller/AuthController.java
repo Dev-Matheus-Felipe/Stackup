@@ -11,13 +11,16 @@ import com.stackup.backend.service.auth.dto.LoginDTO;
 import com.stackup.backend.service.auth.dto.RegisterDTO;
 
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-
+@Slf4j
 @RestController 
 @RequestMapping("/auth")
 public class AuthController {
@@ -45,10 +48,16 @@ public class AuthController {
         @Valid @RequestBody CodeVerifyDTO code,
         @AuthenticationPrincipal AuthUser user
     ) {
-        
         ApiLoginResponse res = authService.VerifyUserCode(code.code(), user.getId());
         return ResponseEntity.ok().body(res);
     }
     
+    @PostMapping("/new-code")
+    public ResponseEntity<?> NewCode(@AuthenticationPrincipal AuthUser user) {
+        log.warn("INICIATING");
+        String token = authService.getNewCode(user.getUser());
+
+        return ResponseEntity.ok().body(Map.of("ok", true, "token", token, "message", "New code sent."));
+    }
     
 }

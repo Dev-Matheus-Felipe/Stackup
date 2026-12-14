@@ -1,13 +1,17 @@
 package com.stackup.backend.service;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 
 import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.stackup.backend.entity.User;
+import com.stackup.backend.exception.ApiException;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -41,16 +45,22 @@ public class TokenService {
         return jws;
     }
 
-    public String createCodeToken(User user){
+    public String createCodeToken(User user, LocalDateTime expiration){
          SecretKey secretKey = getSecretKey();
+
+         long expiresAtMillis = expiration
+            .atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli();
+
 
          String jws = Jwts.builder()
             .subject(user.getId().toString())
-            
+            .claim("expiresAt", expiresAtMillis)
             .claim("email_verified", user.getEmailVerified())
 
             .issuer("Stackup")
-            .expiration(new Date(System.currentTimeMillis() + 60 * 1000L * 3))   
+            .expiration(new Date(System.currentTimeMillis() + 1800 * 1000L))   
             .issuedAt(new Date())
             .signWith(secretKey)
             .compact();
@@ -71,7 +81,7 @@ public class TokenService {
             .getPayload();
 
         } catch (Exception e) {
-            return null;
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Failed to read the token!");
         }
     }
 

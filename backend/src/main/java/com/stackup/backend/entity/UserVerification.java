@@ -37,9 +37,12 @@ public class UserVerification {
     @Column(insertable = false)
     private Integer attempts;
 
+    @Column(nullable = false, name = "code_generations")
+    private Integer codeGenerations = 0;
+
     @Generated(event = EventType.INSERT)
-    @Column(name = "sent_at", insertable = false)
-    private LocalDateTime sentAt;
+    @Column(name = "generated_at", insertable = false)
+    private LocalDateTime generatedAt;
 
     @Column(name = "expires_at")
     private LocalDateTime expiresAt;
@@ -58,7 +61,8 @@ public class UserVerification {
 
         this.hashCode = hashCode;
         this.attempts = MAX_ATTEMPTS;
-        this.sentAt = now;
+        this.generatedAt = now;
         this.expiresAt = now.plusSeconds(EXPRIRATION_TIME);
+        this.codeGenerations = this.codeGenerations >= 3 ? 0 : this.codeGenerations + 1;
     }
 }

@@ -27,7 +27,12 @@ export default async function apiFetch<T>({
     headers, 
   });
 
-  const res =  await apiRes.json() as T;
-  
-  return { status: apiRes.status, ...res };
+  try {
+    const res =  await apiRes.json() as T; 
+    return { status: apiRes.status, ...res };
+
+  } catch (error) {
+    console.error("apiFetch error:", error)
+    throw new Error("ERROR");
+  }
 }

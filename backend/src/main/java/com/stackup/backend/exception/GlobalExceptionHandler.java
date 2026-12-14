@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
             .forEach(e -> fieldErrors.put(e.getField(), e.getDefaultMessage()));
 
         Map<String, Object> body = new HashMap<>();
-        body.put("success", false);
+        body.put("ok", false);
         body.put("message", "Validation failed");
         body.put("errors", fieldErrors);
 

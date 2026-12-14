@@ -6,6 +6,7 @@ CREATE TABLE users_verification (
     user_id    BIGINT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
     hash_code  VARCHAR(60) NOT NULL,
     attempts   INT NOT NULL DEFAULT 3,
-    sent_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    expires_at TIMESTAMP NOT NULL
+    generated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP NOT NULL,
+    code_generations INT NOT NULL DEFAULT 0
 );
