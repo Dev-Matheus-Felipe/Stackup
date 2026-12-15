@@ -8,6 +8,9 @@ services:
     env_file:
       - ./backend/.env
 
+    networks:
+      - backend_network
+
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
@@ -25,6 +28,10 @@ services:
       dockerfile: backend.dockerFile
       context: .
 
+    networks:
+      - backend_network
+      - reverse-proxy
+
     depends_on:
       stackupdb:
         condition: service_healthy
@@ -32,11 +39,7 @@ services:
     env_file:
       - ./backend/.env
 
-    develop:
-      watch:
-        - path: ./backend
-          action: rebuild
-      
+    
   stackupfront:
     container_name: stackupfront
   
@@ -44,20 +47,8 @@ services:
       dockerfile: frontend.prod.dockerFile
       context: .
 
-    develop:
-      watch: 
-        - path: ./frontend
-          action: sync
-          target: /app
-          ignore:
-            - node_modules/
-            - .next/
-            
-        - path: ./frontend/package.json
-          action: rebuild
-
-        - path: ./frontend/package-lock.json
-          action: rebuild
+    networks:
+      - reverse-proxy      
 
 
     depends_on:
@@ -65,3 +56,13 @@ services:
 
 volumes:
   postgres_data:
+
+
+networks:
+  reverse-proxy:
+    driver: bridge
+
+  backend_network:
+    driver: bridge
+    internal: true
+

@@ -29,14 +29,12 @@ public class TagController {
     @GetMapping("/tops")
     public ResponseEntity<ApiDataResponse<List<TagCount>>> getTopTags(@RequestParam(defaultValue = "0") Integer amount) {
         ApiDataResponse<List<TagCount>> res = tagSevice.getTops(amount);
-
         return ResponseEntity.ok(res); 
     }
 
     @GetMapping("/my-profile")
     public ResponseEntity<ApiDataResponse<List<TagCountDTO>>> getProfileTags(@AuthenticationPrincipal AuthUser userDetails) {
         ApiDataResponse<List<TagCountDTO>> res = tagSevice.getProfileTags(userDetails.getId());
-
         return ResponseEntity.ok(res);
     }       
 }

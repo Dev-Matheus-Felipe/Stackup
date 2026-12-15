@@ -8,7 +8,28 @@ services:
     ports:
       - "3000:3000"
 
+    develop:
+      watch: 
+        - path: ./frontend
+          action: sync
+          target: /app
+          ignore:
+            - node_modules/
+            - .next/
+            
+        - path: ./frontend/package.json
+          action: rebuild
+
+        - path: ./frontend/package-lock.json
+          action: rebuild
+
+
   stackupapi:
+    develop:
+      watch:
+        - path: ./backend
+          action: rebuild
+
     ports:
       - "8085:8080"
 

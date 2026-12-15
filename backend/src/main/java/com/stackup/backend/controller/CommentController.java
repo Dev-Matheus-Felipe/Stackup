@@ -39,7 +39,6 @@ public class CommentController {
         @RequestParam Integer offset, 
         @RequestParam Integer amount
     ) {
-
         ApiDataResponse<List<CommentDTO>> res = commentService.getPostComments(offset, amount, id);
         return ResponseEntity.ok(res);
     }

@@ -62,7 +62,7 @@ export default function AuthContent(){
     register,
     handleSubmit,
     setError,
-    formState: {errors, isLoading},
+    formState: {errors, isSubmitting},
   
   } = useForm<LoginSchemaType | RegisterSchemaType>({
     resolver: zodResolver(selectedAuth.schema)
@@ -175,16 +175,16 @@ export default function AuthContent(){
             </div>
 
             <button 
-              disabled={isLoading}
+              disabled={isSubmitting}
               type="submit" 
               className={`cursor-pointer hover:bg-(--orange-dark) text-center w-full es:py-4 py-3 bg-(--orange) text-white text-sm 
               rounded-md font-bold flex items-center gap-2 justify-center`}
             >
-              { isLoading && <LoaderIcon role="status" aria-label="Loading" className={cn("size-4 animate-spin")}/> }
+              { isSubmitting && <LoaderIcon role="status" aria-label="Loading" className={cn("size-4 animate-spin")}/> }
 
               {formState == "login" ? "Login in the community" : "Create my account"}
               
-              {isLoading && "..."}
+              {isSubmitting && "..."}
 
             </button>
 

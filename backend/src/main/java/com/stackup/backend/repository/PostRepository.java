@@ -54,7 +54,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     
     @Query ("""
-        SELECT new com.stackup.backend.service.user.dto.profile.ProfilePostDTO(
+        SELECT new com.stackup.backend.service.post.dto.ProfilePostDTO(
             p.id,
             p.title,
             p.body,

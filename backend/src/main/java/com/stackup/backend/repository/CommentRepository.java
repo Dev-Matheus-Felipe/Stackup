@@ -14,7 +14,7 @@ import com.stackup.backend.service.comment.dto.ProfileCommentDTO;
 public interface CommentRepository extends JpaRepository<Comment, Long> {
     
     @Query ("""
-        SELECT new com.stackup.backend.service.user.dto.profile.ProfileCommentDTO(
+        SELECT new com.stackup.backend.service.comment.dto.ProfileCommentDTO(
             c.id,
             c.body,
             c.createdAt,
