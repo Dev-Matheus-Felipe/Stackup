@@ -4,14 +4,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.stackup.backend.dto.responses.PostOverviewResponse;
+import com.stackup.backend.dto.api.ApiDataResponse;
+import com.stackup.backend.dto.api.ApiGeneralResponse;
 import com.stackup.backend.entity.AuthUser;
-import com.stackup.backend.entity.User;
-import com.stackup.backend.repository.UserRepository;
 import com.stackup.backend.service.post.PostService;
 import com.stackup.backend.service.post.dto.NewPostDTO;
+import com.stackup.backend.service.post.dto.PostDTO;
+import com.stackup.backend.service.post.dto.PostOverviewDTO;
 
-import java.util.Map;
+import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,45 +26,35 @@ import org.springframework.web.bind.annotation.RequestBody;
 public class PostController {
 
     private final PostService postService;
-    private final UserRepository userRepository;
     
-    public PostController(PostService postService, UserRepository userRepository){
+    public PostController(PostService postService){
         this.postService = postService;
-        this.userRepository = userRepository;
     }
 
     @GetMapping("/some")
-    public ResponseEntity<?> getSomePosts(
+    public ResponseEntity<ApiDataResponse<List<PostOverviewDTO>>> getSomePosts(
         @AuthenticationPrincipal AuthUser userDetails,
         @RequestParam Integer amount, 
         @RequestParam(defaultValue = "0") Integer offset,
         @RequestParam(defaultValue = "false") Boolean tops
     ) {
-
-        PostOverviewResponse res = postService.getXPosts(amount, offset, tops, userDetails.getId());
-
-        return ResponseEntity.ok().body(Map.of(
-            "sucess", true, 
-            "data", res.posts(), 
-            "hasNext", res.hasNext()
-        ));
+        ApiDataResponse<List<PostOverviewDTO>> res = postService.getXPosts(amount, offset, tops, userDetails.getId());
+        return ResponseEntity.ok(res);
     }
 
     @PostMapping("/new")
-    public ResponseEntity<?> insertPost(
+    public ResponseEntity<ApiGeneralResponse> insertPost(
         @AuthenticationPrincipal AuthUser userDetails,
         @RequestBody NewPostDTO postDTO
     ) {
-        User user = userRepository
-            .findById(userDetails.getId())
-            .orElseThrow(() -> new RuntimeException("User not found"));
-
-        return postService.InsertNewPost(postDTO, user);
+        ApiGeneralResponse res = postService.InsertNewPost(postDTO, userDetails.getId());
+        return ResponseEntity.ok(res);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getPostData(@PathVariable("id") Long id) {
-        return postService.getPost(id);
+    public ResponseEntity<ApiDataResponse<PostDTO>> getPostData(@PathVariable("id") Long id) {
+        ApiDataResponse<PostDTO> res = postService.getPost(id);
+        return ResponseEntity.ok(res);
     }
    
 }

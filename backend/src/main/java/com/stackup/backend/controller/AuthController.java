@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.stackup.backend.entity.AuthUser;
+import com.stackup.backend.enums.TokenType;
 import com.stackup.backend.service.auth.AuthService;
 import com.stackup.backend.service.auth.dto.ApiLoginResponse;
 import com.stackup.backend.service.auth.dto.CodeVerifyDTO;
@@ -12,8 +13,6 @@ import com.stackup.backend.service.auth.dto.RegisterDTO;
 
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-
-import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -32,32 +31,32 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> Login(@Valid @RequestBody LoginDTO user) {
+    public ResponseEntity<ApiLoginResponse> Login(@Valid @RequestBody LoginDTO user) {
         ApiLoginResponse res = authService.LoginUser(user);
-        return ResponseEntity.ok().body(res);
+        return ResponseEntity.ok(res);
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> Register(@Valid @RequestBody RegisterDTO user) { 
+    public ResponseEntity<ApiLoginResponse> Register(@Valid @RequestBody RegisterDTO user) { 
         ApiLoginResponse res = authService.RegisterUser(user);    
-        return ResponseEntity.ok().body(res);
+        return ResponseEntity.ok(res);
     }
 
     @PostMapping("/code-verification")
-    public ResponseEntity<?> VerifyCode(
+    public ResponseEntity<ApiLoginResponse> VerifyCode(
         @Valid @RequestBody CodeVerifyDTO code,
         @AuthenticationPrincipal AuthUser user
     ) {
         ApiLoginResponse res = authService.VerifyUserCode(code.code(), user.getId());
-        return ResponseEntity.ok().body(res);
+        return ResponseEntity.ok(res);
     }
     
     @PostMapping("/new-code")
-    public ResponseEntity<?> NewCode(@AuthenticationPrincipal AuthUser user) {
-        log.warn("INICIATING");
+    public ResponseEntity<ApiLoginResponse> NewCode(@AuthenticationPrincipal AuthUser user) {
         String token = authService.getNewCode(user.getUser());
 
-        return ResponseEntity.ok().body(Map.of("ok", true, "token", token, "message", "New code sent."));
+        ApiLoginResponse res = new ApiLoginResponse(token, token, TokenType.PENDING);
+        return ResponseEntity.ok(res);
     }
     
 }

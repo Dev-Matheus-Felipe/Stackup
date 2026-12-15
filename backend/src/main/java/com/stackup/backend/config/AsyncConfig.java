@@ -12,7 +12,6 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 public class AsyncConfig {
 
     @Bean(name = "mailExecutor")
-
     public Executor mailExecutor(){
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         

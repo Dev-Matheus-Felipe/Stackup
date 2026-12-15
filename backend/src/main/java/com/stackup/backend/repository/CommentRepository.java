@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.stackup.backend.entity.Comment;
-import com.stackup.backend.service.user.dto.profile.ProfileCommentDTO;
+import com.stackup.backend.service.comment.dto.ProfileCommentDTO;
 
 public interface CommentRepository extends JpaRepository<Comment, Long> {
     

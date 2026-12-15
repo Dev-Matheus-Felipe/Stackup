@@ -4,13 +4,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.stackup.backend.dto.api.ApiDataResponse;
 import com.stackup.backend.entity.AuthUser;
 import com.stackup.backend.interfaces.TagCount;
 import com.stackup.backend.service.tag.TagSevice;
 import com.stackup.backend.service.tag.dto.TagCountDTO;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,16 +27,16 @@ public class TagController {
     }
 
     @GetMapping("/tops")
-    public ResponseEntity<?> getTopTags(@RequestParam(defaultValue = "0") Integer amount) {
-        List<TagCount> topTags = tagSevice.getTops(amount);
+    public ResponseEntity<ApiDataResponse<List<TagCount>>> getTopTags(@RequestParam(defaultValue = "0") Integer amount) {
+        ApiDataResponse<List<TagCount>> res = tagSevice.getTops(amount);
 
-        return ResponseEntity.ok().body(Map.of("sucess", true, "data", topTags)); 
+        return ResponseEntity.ok(res); 
     }
 
     @GetMapping("/my-profile")
-    public ResponseEntity<?> getMethodName(@AuthenticationPrincipal AuthUser userDetails) {
-        List<TagCountDTO> tags = tagSevice.getProfileTags(userDetails.getId());
+    public ResponseEntity<ApiDataResponse<List<TagCountDTO>>> getProfileTags(@AuthenticationPrincipal AuthUser userDetails) {
+        ApiDataResponse<List<TagCountDTO>> res = tagSevice.getProfileTags(userDetails.getId());
 
-        return ResponseEntity.ok().body(Map.of("success", true, "data", tags));
+        return ResponseEntity.ok(res);
     }       
 }

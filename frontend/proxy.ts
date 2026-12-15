@@ -4,7 +4,7 @@ export default function proxy(req: NextRequest) {
     const token = req.cookies.get("stackup_token")?.value;
     const code_token = req.cookies.get("stackup_code_verification")?.value;
     const { pathname } = req.nextUrl;
-/*
+
     if (pathname.startsWith("/auth") && token) {
         return NextResponse.redirect(new URL("/", req.url));
     }
@@ -17,7 +17,7 @@ export default function proxy(req: NextRequest) {
     if (!pathname.startsWith("/auth") && !token) {
         return NextResponse.redirect(new URL("/auth", req.url));
     }
-*/
+
     return NextResponse.next(); 
 }
 

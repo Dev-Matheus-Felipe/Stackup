@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.stackup.backend.entity.Post;
 import com.stackup.backend.service.post.dto.PostOverviewDTO;
-import com.stackup.backend.service.user.dto.profile.ProfilePostDTO;
+import com.stackup.backend.service.post.dto.ProfilePostDTO;
 
 
 public interface PostRepository extends JpaRepository<Post, Long> {

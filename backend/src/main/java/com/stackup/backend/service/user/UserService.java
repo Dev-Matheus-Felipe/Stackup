@@ -1,21 +1,21 @@
 package com.stackup.backend.service.user;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.data.domain.PageRequest;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import com.stackup.backend.dto.responses.UserMainProfileDTO;
-
+import com.stackup.backend.dto.api.ApiDataResponse;
+import com.stackup.backend.exception.ApiException;
 import com.stackup.backend.repository.CommentRepository;
 import com.stackup.backend.repository.PostRepository;
 import com.stackup.backend.repository.UserRepository;
+import com.stackup.backend.service.comment.dto.ProfileCommentDTO;
+import com.stackup.backend.service.post.dto.ProfilePostDTO;
 import com.stackup.backend.service.user.dto.UserDTO;
-import com.stackup.backend.service.user.dto.profile.ProfileCommentDTO;
 import com.stackup.backend.service.user.dto.profile.ProfileMainInfo;
-import com.stackup.backend.service.user.dto.profile.ProfilePostDTO;
+import com.stackup.backend.service.user.dto.profile.UserMainProfileDTO;
 
 @Service 
 public class UserService {
@@ -41,27 +41,23 @@ public class UserService {
         return Math.round(score);
     }
 
-    public ResponseEntity<?> getProfileData(Long id){
+    public ApiDataResponse<UserMainProfileDTO> getProfileData(Long id){
         UserDTO user = UserDTO.from(userRepository
-            .findById(id).orElseThrow(() -> new RuntimeException("user not found!")));
+            .findById(id).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "user not found!")));
 
-        // ---------------------------------------------------------- //
 
-        List<ProfilePostDTO> top_posts = postRepository
+        List<ProfilePostDTO> topPosts = postRepository
             .findTopProfilePosts(id , PageRequest.of(0, 5));
 
-        // ---------------------------------------------------------- //
 
-        List<ProfileCommentDTO> top_comments = commentRepository
+        List<ProfileCommentDTO> topComments = commentRepository
             .findTopProfileComments(id, PageRequest.of(0, 5));
 
-        // ---------------------------------------------------------- //
 
         ProfileMainInfo data = userRepository.findDataCount(id);
         long reputation = calcReputation(data.PostsCount(), data.PostsLikes() + data.CommentsLikes(), data.CommentsCount());
 
-        return  ResponseEntity.ok()
-            .body(Map.of("success", true, "data", new UserMainProfileDTO(user, top_posts, top_comments, data, reputation)));
+        return new ApiDataResponse<UserMainProfileDTO>(new UserMainProfileDTO(user, topPosts, topComments, data, reputation));
     }
 
 

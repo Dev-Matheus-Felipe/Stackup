@@ -37,7 +37,7 @@ export async function getData<T>({
 
 }): Promise<T> {
   const token = await getCookie({cookie_name: "stackup_token"});
-  
+
   if(cache){
     return await getCached<T>({endpoint, cache, token});
   }

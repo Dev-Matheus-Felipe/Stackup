@@ -10,16 +10,6 @@ export default function ErrorMessage({title, message} : {title: string, message:
   return (
     <div className="flex-1 flex items-start justify-center">
       <div className="max-w-200 w-full md:px-10 px-2 items-center md:gap-10 gap-5 rounded-lg flex flex-col">
-        <div className="p-3 rounded-2xl border bg-(--surface)/80 border-(--border)">
-          <Image  
-            src={"/image.png"} 
-            alt={"Error Image"}
-            width={250} 
-            height={250} 
-            className="w-20"
-          />
-        </div>
-
         <div className="flex flex-col gap-2 items-center font-bold text-center">
           <h1 className="md:text-3xl text-lg">{title}</h1>
           <p className="font-medium text-sm text-(--muted)">{message}</p>

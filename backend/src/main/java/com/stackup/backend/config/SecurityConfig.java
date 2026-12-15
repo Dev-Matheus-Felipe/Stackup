@@ -43,7 +43,7 @@ public class SecurityConfig {
 
                 .requestMatchers(HttpMethod.POST, "/auth/code-verification").hasAuthority("EMAIL_PENDING")
                 .requestMatchers(HttpMethod.POST, "/auth/new-code").hasAuthority("EMAIL_PENDING")
-                .anyRequest().hasAnyAuthority("EMAIL_VERIFIED")
+                .anyRequest().hasAuthority("EMAIL_VERIFIED")
             )
 
             .exceptionHandling(ex -> ex

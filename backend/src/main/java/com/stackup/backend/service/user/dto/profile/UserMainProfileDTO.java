@@ -1,10 +1,9 @@
-package com.stackup.backend.dto.responses;
+package com.stackup.backend.service.user.dto.profile;
 
 import java.util.List;
 
-import com.stackup.backend.service.user.dto.profile.ProfileCommentDTO;
-import com.stackup.backend.service.user.dto.profile.ProfileMainInfo;
-import com.stackup.backend.service.user.dto.profile.ProfilePostDTO;
+import com.stackup.backend.service.comment.dto.ProfileCommentDTO;
+import com.stackup.backend.service.post.dto.ProfilePostDTO;
 import com.stackup.backend.service.user.dto.UserDTO;
 
 public record UserMainProfileDTO(

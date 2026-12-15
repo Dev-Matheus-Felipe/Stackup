@@ -18,8 +18,9 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 
-
+@Slf4j
 @Component
 public class JwtAuthenticator extends OncePerRequestFilter {
 
@@ -35,24 +36,38 @@ public class JwtAuthenticator extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
     
-		String header = request.getHeader("Authorization"); 
-
+		String header = request.getHeader("Authorization");         
+        
         if(header != null && header.startsWith("Bearer ")){
-            Claims claims = tokenService.readTokenClaims(header.substring(7));
-            
-            if(claims != null){
-                userRepository.findById(Long.parseLong(claims.getSubject())).ifPresent(user -> {
-                    SecurityContext context = SecurityContextHolder.createEmptyContext();
-                    AuthUser userDetails = new AuthUser(user);
+            String token = header.substring(7);
 
-                    Authentication authentication =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+            if (token != null && !token.isBlank()) {
+                try {
+                    
+                    Claims claims = tokenService.readTokenClaims(header.substring(7));
+                
+                    if(claims != null){
+                        Long userId = Long.parseLong(claims.getSubject());
 
-                    context.setAuthentication(authentication);
-                    SecurityContextHolder.setContext(context);
-                });
-               
+                        userRepository.findById(userId).ifPresent(user -> {
+                            SecurityContext context = SecurityContextHolder.createEmptyContext();
+                            AuthUser userDetails = new AuthUser(user);
+
+                            Authentication authentication =
+                                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
+                            context.setAuthentication(authentication);
+                            SecurityContextHolder.setContext(context);
+                        });
+                    
+                    }
+
+                } catch (Exception ex) {
+                    SecurityContextHolder.clearContext();
+                    log.warn("Token JWT inválido ou expirado em {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+                }
             }
+            
         }
         
         filterChain.doFilter(request, response); 
