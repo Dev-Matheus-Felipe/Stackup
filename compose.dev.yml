@@ -31,6 +31,6 @@ services:
           action: rebuild
 
     ports:
-      - "8085:8080"
+      - "8080:8080"
 
       

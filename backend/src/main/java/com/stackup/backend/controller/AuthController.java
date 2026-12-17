@@ -3,7 +3,7 @@ package com.stackup.backend.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.stackup.backend.entity.AuthUser;
+import com.stackup.backend.entity.CustomUserDetails;
 import com.stackup.backend.enums.TokenType;
 import com.stackup.backend.service.auth.AuthService;
 import com.stackup.backend.service.auth.dto.ApiLoginResponse;
@@ -45,14 +45,14 @@ public class AuthController {
     @PostMapping("/code-verification")
     public ResponseEntity<ApiLoginResponse> VerifyCode(
         @Valid @RequestBody CodeVerifyDTO code,
-        @AuthenticationPrincipal AuthUser user
+        @AuthenticationPrincipal CustomUserDetails user
     ) {
         ApiLoginResponse res = authService.VerifyUserCode(code.code(), user.getId());
         return ResponseEntity.ok(res);
     }
     
     @PostMapping("/new-code")
-    public ResponseEntity<ApiLoginResponse> NewCode(@AuthenticationPrincipal AuthUser user) {
+    public ResponseEntity<ApiLoginResponse> NewCode(@AuthenticationPrincipal CustomUserDetails user) {
         String token = authService.getNewCode(user.getUser());
 
         ApiLoginResponse res = new ApiLoginResponse(token, token, TokenType.PENDING);

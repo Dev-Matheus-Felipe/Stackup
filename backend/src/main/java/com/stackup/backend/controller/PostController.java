@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.stackup.backend.dto.api.ApiDataResponse;
 import com.stackup.backend.dto.api.ApiGeneralResponse;
-import com.stackup.backend.entity.AuthUser;
+import com.stackup.backend.entity.CustomUserDetails;
 import com.stackup.backend.service.post.PostService;
 import com.stackup.backend.service.post.dto.NewPostDTO;
 import com.stackup.backend.service.post.dto.PostDTO;
@@ -33,7 +33,7 @@ public class PostController {
 
     @GetMapping("/some")
     public ResponseEntity<ApiDataResponse<List<PostOverviewDTO>>> getSomePosts(
-        @AuthenticationPrincipal AuthUser userDetails,
+        @AuthenticationPrincipal CustomUserDetails userDetails,
         @RequestParam Integer amount, 
         @RequestParam(defaultValue = "0") Integer offset,
         @RequestParam(defaultValue = "false") Boolean tops
@@ -44,7 +44,7 @@ public class PostController {
 
     @PostMapping("/new")
     public ResponseEntity<ApiGeneralResponse> insertPost(
-        @AuthenticationPrincipal AuthUser userDetails,
+        @AuthenticationPrincipal CustomUserDetails userDetails,
         @RequestBody NewPostDTO postDTO
     ) {
         ApiGeneralResponse res = postService.InsertNewPost(postDTO, userDetails.getId());

@@ -1,6 +1,23 @@
 name: stackup
 
 services:
+  nginx:
+      image: nginx:1.27-alpine
+      container_name: stackup-nginx
+
+      ports:
+        - "80:80"
+
+      volumes:
+        - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+
+      depends_on:
+        - stackupfront
+        - stackupapi
+
+      networks:
+        - reverse-proxy
+        
   stackupdb:
     container_name: stackupdb
     image: postgres:16
@@ -64,5 +81,4 @@ networks:
 
   backend_network:
     driver: bridge
-    internal: true
 

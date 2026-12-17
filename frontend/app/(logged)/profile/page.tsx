@@ -52,7 +52,7 @@ export default async function Profile(){
       <div className="w-full bg-(--surface) rounded-2xl overflow-hidden flex flex-col border border-(--border) shrink-0 relative">
 
         <div className={`w-full h-25 flex overflow-hidden opacity-50`}>
-          <div className={`${avatar} w-full h-35 flex-1`} />
+          <div className={`bg-(--orange-dark) w-full h-35 flex-1`} />
         </div>
 
         <div className="s:pr-5 max-s:px-4 py-5 flex justify-between w-full items-center gap-5 max-s:flex-col s:relative">

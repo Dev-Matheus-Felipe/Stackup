@@ -25,7 +25,6 @@ public class TokenService {
     private String secret;
 
     // Create a new Token
-
     public String createStackupToken(User user){
         SecretKey secretKey = getSecretKey();
 
@@ -37,7 +36,7 @@ public class TokenService {
             .claim("email_verified", user.getEmailVerified())
 
             .issuer("Stackup")
-            .expiration(new Date(System.currentTimeMillis() + 3500 * 1000L))   
+            .expiration(new Date(System.currentTimeMillis() + 3600 * 8 * 1000L))
             .issuedAt(new Date())
             .signWith(secretKey)
             .compact();
@@ -69,7 +68,6 @@ public class TokenService {
     }
 
     // Read Token Clains
-
     public Claims readTokenClaims(String token){
         SecretKey secretKey = getSecretKey();
        
@@ -85,8 +83,17 @@ public class TokenService {
         }
     }
 
-    // Get Secret Key
+    public Claims validateToken(String token){
+        if(token != null && !token.isBlank()){
+            Claims claims = readTokenClaims(token);
 
+            return claims.getExpiration().after(new Date()) ? claims : null;
+        }
+
+        return null;
+    }
+
+    // Get Secret Key
     public SecretKey getSecretKey(){
         return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
     }

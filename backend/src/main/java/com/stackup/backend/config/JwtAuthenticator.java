@@ -1,15 +1,19 @@
 package com.stackup.backend.config;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.stackup.backend.entity.AuthUser;
+import com.stackup.backend.entity.CustomUserDetails;
 import com.stackup.backend.repository.UserRepository;
 import com.stackup.backend.service.TokenService;
 
@@ -39,19 +43,24 @@ public class JwtAuthenticator extends OncePerRequestFilter {
 		String header = request.getHeader("Authorization");         
         
         if(header != null && header.startsWith("Bearer ")){
-            String token = header.substring(7);
+            Claims claims = tokenService.validateToken(header.substring(7));
 
-            if (token != null && !token.isBlank()) {
+             
+            if (claims != null) {
                 try {
-                    
-                    Claims claims = tokenService.readTokenClaims(header.substring(7));
-                
                     if(claims != null){
                         Long userId = Long.parseLong(claims.getSubject());
 
                         userRepository.findById(userId).ifPresent(user -> {
                             SecurityContext context = SecurityContextHolder.createEmptyContext();
-                            AuthUser userDetails = new AuthUser(user);
+                            List<GrantedAuthority> authorities = new ArrayList<>();
+
+                            authorities.add(new SimpleGrantedAuthority(user.getEmailVerified() 
+                                ? "EMAIL_VERIFIED" 
+                                : "EMAIL_PENDING"
+                            ));
+
+                            CustomUserDetails userDetails = new CustomUserDetails(user, authorities);
 
                             Authentication authentication =
                                 new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
@@ -64,8 +73,7 @@ public class JwtAuthenticator extends OncePerRequestFilter {
 
                 } catch (Exception ex) {
                     SecurityContextHolder.clearContext();
-                    log.warn("Token JWT inválido ou expirado em {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
-                }
+                    log.error("Error setting authentication in security context", ex);}
             }
             
         }

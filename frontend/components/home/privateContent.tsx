@@ -29,7 +29,7 @@ export default function PrivateContent(){
 
 
   // Organize the posts
-  const posts = data?.pages.flatMap(page => page.data) ?? [];
+  const posts = (data && data.pages.length > 1) ? data.pages.flatMap(page => page.data) : [];
   
   // start watching for the element
   useEffect(() => {

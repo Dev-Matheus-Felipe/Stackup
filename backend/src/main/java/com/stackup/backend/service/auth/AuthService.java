@@ -82,7 +82,7 @@ public class AuthService  {
         String base = user.name().split("\\s+")[0];
         String username = base.substring(0, Math.min(9, base.length())) + "-" + UUID.randomUUID().toString().substring(0, 10);
 
-        User newUser = userRepository.save( new User(user.name(), username, user.email(), encryptedPassword) );
+        User newUser = userRepository.save( new User(user.name(), username, user.email(), encryptedPassword));
         
         log.debug("SENDING CODE...");
         String token = mailService.sendCode(newUser);

@@ -11,10 +11,9 @@ export default async function TopTags(){
 
   return (
     <div className="flex-1 flex flex-col gap-2 justify-around mt-2">
-      { topTags.data.length == 0
-      ? <p className="flex-1 flex items-start my-3 text-sm">None tag has been created so far.</p>
+      { topTags.data?.length > 0
 
-      : topTags.data.map(({total, name, id, css_color, css_bg}) => (
+      ? topTags.data.map(({total, name, id, css_color, css_bg}) => (
         <div className="flex w-full justify-between items-center group cursor-pointer" key={id}>
           <div className="flex items-center gap-4">
               <span 
@@ -28,7 +27,10 @@ export default async function TopTags(){
 
           <span className="text-(--muted) text-sm">{total}</span>
         </div>
-      )) }
+      )) 
+      
+      : <p className="flex-1 flex items-start my-3 text-sm">None tag has been created so far.</p>
+    }
     </div>
   );
 }

@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.stackup.backend.dto.api.ApiDataResponse;
 import com.stackup.backend.dto.api.ApiGeneralResponse;
-import com.stackup.backend.entity.AuthUser;
+import com.stackup.backend.entity.CustomUserDetails;
 import com.stackup.backend.service.comment.CommentService;
 import com.stackup.backend.service.comment.dto.CommentDTO;
 import com.stackup.backend.service.comment.dto.NewCommentDTO;
@@ -46,7 +46,7 @@ public class CommentController {
 
     @PostMapping("/new")
     public ResponseEntity<ApiGeneralResponse> insertNewComment(
-        @AuthenticationPrincipal AuthUser userDetails,
+        @AuthenticationPrincipal CustomUserDetails userDetails,
         @Valid @RequestBody NewCommentDTO commentDTO
     ) {
         ApiGeneralResponse res = commentService.insertNewPost(userDetails.getId(), commentDTO);;

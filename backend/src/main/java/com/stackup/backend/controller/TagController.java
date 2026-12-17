@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.stackup.backend.dto.api.ApiDataResponse;
-import com.stackup.backend.entity.AuthUser;
+import com.stackup.backend.entity.CustomUserDetails;
 import com.stackup.backend.interfaces.TagCount;
 import com.stackup.backend.service.tag.TagSevice;
 import com.stackup.backend.service.tag.dto.TagCountDTO;
@@ -33,7 +33,7 @@ public class TagController {
     }
 
     @GetMapping("/my-profile")
-    public ResponseEntity<ApiDataResponse<List<TagCountDTO>>> getProfileTags(@AuthenticationPrincipal AuthUser userDetails) {
+    public ResponseEntity<ApiDataResponse<List<TagCountDTO>>> getProfileTags(@AuthenticationPrincipal CustomUserDetails userDetails) {
         ApiDataResponse<List<TagCountDTO>> res = tagSevice.getProfileTags(userDetails.getId());
         return ResponseEntity.ok(res);
     }       

@@ -9,6 +9,7 @@ import { Eye, EyeOff, LibraryBig, LoaderIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "cn";
+import Link from "next/link";
 
 // MANAGE AUTH METHODS DYNAMICLY INSTEAD OF CREATING ONE FOR EACH OF THEM
 
@@ -198,9 +199,12 @@ export default function AuthContent(){
 
 
           <div className="flex gap-3 text-sm">
-            <button className="hover:border-(--muted) cursor-pointer w-1/2 text-center py-2.5 font-semibold border border-(--border) rounded">
+            <button 
+              className="hover:border-(--muted) cursor-pointer w-1/2 text-center py-2.5 font-semibold border border-(--border) rounded"
+              onClick={() => window.location.assign("http://localhost/oauth2/authorization/google")}     
+            >
               Google
-            </button>
+            </button> 
             
             <button className="hover:border-(--muted) cursor-pointer w-1/2 text-center py-2.5 font-semibold border border-(--border) rounded">
               Github
