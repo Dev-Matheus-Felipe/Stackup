@@ -2,6 +2,7 @@ package com.stackup.backend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -13,7 +14,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.stackup.backend.service.oauth.CustomOauthService;
-import com.stackup.backend.utils.oauth.CookieAuthorizationRequestRepository;
+import com.stackup.backend.service.rateLimit.RateLimitService;
 import com.stackup.backend.utils.oauth.OauthSuccessHandler;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -25,48 +26,33 @@ public class SecurityConfig {
     private final JwtAuthenticator jwtAuthenticator;
     private final CustomOauthService customOauthService;
     private final OauthSuccessHandler OauthSuccessHandler;
-    private final CookieAuthorizationRequestRepository cookieAuthorizationRequestRepository;
 
     public SecurityConfig(
         JwtAuthenticator jwtAuthenticator, 
         CustomOauthService customOauthService, 
-        OauthSuccessHandler OauthSuccessHandler,
-        CookieAuthorizationRequestRepository cookieAuthorizationRequestRepository
+        OauthSuccessHandler OauthSuccessHandler
     ) {
         this.jwtAuthenticator = jwtAuthenticator;
         this.customOauthService = customOauthService;
         this.OauthSuccessHandler = OauthSuccessHandler;
-        this.cookieAuthorizationRequestRepository = cookieAuthorizationRequestRepository;
     }
 
-    @Bean 
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    @Bean
+    @Order(1)
+    public SecurityFilterChain oauthSecurityFilterChain(HttpSecurity http) throws Exception {
         return http
             .csrf(c -> c.disable())
-            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-    
-            .addFilterBefore(jwtAuthenticator, UsernamePasswordAuthenticationFilter.class)
+            .securityMatcher("/oauth2/**", "/login/oauth2/**")
 
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/error", "/oauth2/authorization/*", "/login/oauth2/code/*").permitAll()
-
-                .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register").permitAll()
-
-                .requestMatchers(HttpMethod.POST, "/auth/code-verification").hasAuthority("EMAIL_PENDING")
-                .requestMatchers(HttpMethod.POST, "/auth/new-code").hasAuthority("EMAIL_PENDING")
-                .anyRequest().hasAuthority("EMAIL_VERIFIED")
-            )
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
 
             .oauth2Login(oauth -> oauth
                 .userInfoEndpoint(ue -> ue.userService(customOauthService))
-                .authorizationEndpoint(a -> a
-                    .authorizationRequestRepository(cookieAuthorizationRequestRepository)
-                )
+
                 .successHandler(OauthSuccessHandler)
 
                 .failureHandler((request, response, exception) -> {
-                    // Loga o erro EXATO do OAuth2 (ex: invalid_token, access_denied, redirect_uri_mismatch)
-                    System.err.println("OAUTH2 LOGIN FAILED: " + exception.getMessage());
                     exception.printStackTrace();
 
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
@@ -76,6 +62,29 @@ public class SecurityConfig {
                     """.formatted(exception.getMessage()));
                 })
             )
+
+            .build();
+    }
+
+    @Bean 
+    @Order(2)
+    public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, RateLimitService rateLimitService) throws Exception {
+        return http
+            .csrf(c -> c.disable())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+    
+            .addFilterBefore(jwtAuthenticator, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(new RateLimitConfig(rateLimitService), JwtAuthenticator.class)
+
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/error").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register").permitAll()
+
+                .requestMatchers(HttpMethod.POST, "/auth/code-verification").hasAuthority("EMAIL_PENDING")
+                .requestMatchers(HttpMethod.POST, "/auth/new-code").hasAuthority("EMAIL_PENDING")
+                .anyRequest().hasAuthority("EMAIL_VERIFIED")
+            )
+
             .build();
     }
 

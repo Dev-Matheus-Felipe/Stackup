@@ -40,9 +40,6 @@ public class CustomOauthService extends DefaultOAuth2UserService {
                 new SimpleGrantedAuthority("EMAIL_VERIFIED")
         );
 
-        log.info("=== GOOGLE ID TOKEN CLAIMS ===");
-    oAuth2User.getAttributes().forEach((key, value) -> log.info("{} = {}", key, value));
-
 
         if(email == null || email.isBlank()){
            throw new OAuth2AuthenticationException("Email not provided by the OAuth2 provider");
@@ -73,8 +70,6 @@ public class CustomOauthService extends DefaultOAuth2UserService {
 
         User newUser = new User(name, username, email, null, avatar, true, ProviderType.GOOGLE); 
         userRepository.save(newUser);
-
-        
 
         return new CustomUserDetails(newUser, authorities);
     }

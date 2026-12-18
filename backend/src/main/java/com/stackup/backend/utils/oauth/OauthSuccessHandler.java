@@ -14,6 +14,7 @@ import com.stackup.backend.service.TokenService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 @Component
 public class OauthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
@@ -42,6 +43,12 @@ public class OauthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
                 .build();
 
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+
+        HttpSession session = request.getSession(false);
+        
+        if(session != null){
+            session.invalidate();
+        }
 
         // 4. Redireciona o navegador de volta para o Next.js
         getRedirectStrategy().sendRedirect(request, response, "/");

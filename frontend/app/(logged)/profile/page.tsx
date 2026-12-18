@@ -20,11 +20,11 @@ async function getProfileData({userId} : {userId: string}){
 }
 
 export default async function Profile(){
-  const {sub} = await getTokenData({cookie_name: "stackup_token"});
+  const {sub, avatar: ada} = await getTokenData({cookie_name: "stackup_token"});
   if(!sub) redirect("/auth");
 
   const [userData, userTags] = await getProfileData({userId: sub});
-  
+
   if(!userData.ok || !userTags.ok){
     return (
       <div className="w-full h-full flex lg:items-center max-lg:pt-20 justify-center">
