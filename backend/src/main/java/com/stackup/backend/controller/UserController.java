@@ -22,8 +22,7 @@ public class UserController {
         this.userService = userService;
     }
 
-
-    @GetMapping("/my-profile")
+    @GetMapping("/me")
     public ResponseEntity<ApiDataResponse<UserMainProfileDTO>> getProfile(@AuthenticationPrincipal CustomUserDetails userDetails){
         ApiDataResponse<UserMainProfileDTO> res = userService.getProfileData(userDetails.getId());
         return ResponseEntity.ok(res);

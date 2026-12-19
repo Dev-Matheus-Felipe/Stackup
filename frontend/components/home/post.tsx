@@ -13,7 +13,7 @@ export default function HomePost({post, ref} : {post: PostOverview, ref?: RefObj
   
   return (
     <Link
-      href={`/${post.id}`} 
+      href={`/posts/${post.id}`} 
       ref={ref}
       className={`w-full p-5 bg-(--surface) rounded border border-transparent 
       hover:border-(--orange-dark) flex flex-col gap-3 cursor-pointer min-w-0`}

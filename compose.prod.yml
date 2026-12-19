@@ -1,6 +1,4 @@
 services:
-
-
   stackupdb:
     restart: unless-stopped
   

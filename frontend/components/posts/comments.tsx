@@ -20,7 +20,7 @@ export default function CommentsComponent({postId} : {postId: string}){
 
     initialPageParam: 0,
     staleTime: 1000 * 60,
-    getNextPageParam: (lastPage, pages) => lastPage.hasNext ? pages.length * 5 : undefined
+    getNextPageParam: (lastPage, pages) => lastPage.hasNext ? pages.length : undefined
   });
 
   const comments = data?.pages.flatMap(page => page.data) ?? [];
@@ -62,10 +62,10 @@ export default function CommentsComponent({postId} : {postId: string}){
   }
 
   return (
-    <div className="border-b border-(--border) pb-10">
-      <h1 className="mb-5 font-semibold">{comments.length} Response{comments.length != 1 && "s"}</h1>
+    <div className="col-span-1 border-b border-(--border) overflow-scroll">
+      <h1 className="mb-5 font-semibold sm:px-3">{comments.length} Response{comments.length != 1 && "s"}</h1>
 
-      <div className="flex flex-col gap-7 max-h-100  overflow-auto p-2 h-min">
+      <div className="flex flex-col gap-7  sm:p-3 overflow-auto rounded h-min">
 
         { (comments.length == 0 || !comments)
           ? <p className="text-sm underline">No comments has been created yet.</p> 

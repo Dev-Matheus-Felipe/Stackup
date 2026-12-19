@@ -12,6 +12,8 @@ import com.stackup.backend.service.post.dto.NewPostDTO;
 import com.stackup.backend.service.post.dto.PostDTO;
 import com.stackup.backend.service.post.dto.PostOverviewDTO;
 
+import jakarta.validation.Valid;
+
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -45,7 +47,7 @@ public class PostController {
     @PostMapping("/new")
     public ResponseEntity<ApiGeneralResponse> insertPost(
         @AuthenticationPrincipal CustomUserDetails userDetails,
-        @RequestBody NewPostDTO postDTO
+        @Valid @RequestBody NewPostDTO postDTO
     ) {
         ApiGeneralResponse res = postService.InsertNewPost(postDTO, userDetails.getId());
         return ResponseEntity.ok(res);

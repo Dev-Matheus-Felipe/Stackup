@@ -14,13 +14,13 @@ import ErrorMessage from "@/components/ui/errorMessage";
 
 async function getProfileData({userId} : {userId: string}){
   return await Promise.all([
-    getData<ApiDataResponse<UserProfile>>({endpoint: "/users/my-profile", cache: {time: "days", tag: `user-${userId}`}}),
-    getData<ApiDataResponse<TagProfile[]>>({endpoint: "/tags/my-profile", cache: {time: "days", tag: `user-${userId}`}}),
+    getData<ApiDataResponse<UserProfile>>({endpoint: "/users/me", cache: {time: "days", tag: `user-${userId}`}}),
+    getData<ApiDataResponse<TagProfile[]>>({endpoint: "/tags/me", cache: {time: "days", tag: `user-${userId}`}}),
   ]);
 }
 
 export default async function Profile(){
-  const {sub, avatar: ada} = await getTokenData({cookie_name: "stackup_token"});
+  const {sub} = await getTokenData({cookie_name: "stackup_token"});
   if(!sub) redirect("/auth");
 
   const [userData, userTags] = await getProfileData({userId: sub});

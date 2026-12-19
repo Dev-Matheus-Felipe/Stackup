@@ -10,12 +10,15 @@ import com.stackup.backend.interfaces.TagCount;
 import com.stackup.backend.service.tag.TagSevice;
 import com.stackup.backend.service.tag.dto.TagCountDTO;
 
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 
+@Slf4j
 @RestController
 @RequestMapping("/tags") 
 public class TagController {
@@ -32,8 +35,10 @@ public class TagController {
         return ResponseEntity.ok(res); 
     }
 
-    @GetMapping("/my-profile")
+    @GetMapping("/me")
     public ResponseEntity<ApiDataResponse<List<TagCountDTO>>> getProfileTags(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        log.warn(Long.toString(userDetails.getId()));
+        
         ApiDataResponse<List<TagCountDTO>> res = tagSevice.getProfileTags(userDetails.getId());
         return ResponseEntity.ok(res);
     }       

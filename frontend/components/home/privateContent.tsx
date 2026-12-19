@@ -29,8 +29,8 @@ export default function PrivateContent(){
 
 
   // Organize the posts
-  const posts = (data && data.pages.length > 1) ? data.pages.flatMap(page => page.data) : [];
-  
+  const posts = (data && data.pages.length >= 1) ? data.pages.flatMap(page => page.data) : [];
+  console.log(posts)
   // start watching for the element
   useEffect(() => {
     const el = ref.current;

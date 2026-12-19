@@ -51,7 +51,6 @@ public class RateLimitConfig extends OncePerRequestFilter {
             response.setContentType("application/json");
             response.getWriter().write("{\"message\": \"Too many requests!\"}");
         }
-
     }
 
     private String getClientIp(HttpServletRequest request){

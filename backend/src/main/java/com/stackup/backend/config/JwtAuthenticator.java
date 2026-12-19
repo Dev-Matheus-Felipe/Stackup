@@ -45,37 +45,37 @@ public class JwtAuthenticator extends OncePerRequestFilter {
         if(header != null && header.startsWith("Bearer ")){
             Claims claims = tokenService.validateToken(header.substring(7));
 
-             
             if (claims != null) {
+                
                 try {
                     if(claims != null){
                         Long userId = Long.parseLong(claims.getSubject());
-
+                        
                         userRepository.findById(userId).ifPresent(user -> {
                             SecurityContext context = SecurityContextHolder.createEmptyContext();
                             List<GrantedAuthority> authorities = new ArrayList<>();
-
+                            
                             authorities.add(new SimpleGrantedAuthority(user.getEmailVerified() 
-                                ? "EMAIL_VERIFIED" 
-                                : "EMAIL_PENDING"
-                            ));
-
-                            CustomUserDetails userDetails = new CustomUserDetails(user, authorities);
-
-                            Authentication authentication =
-                                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-
+                            ? "EMAIL_VERIFIED" 
+                            : "EMAIL_PENDING"
+                        ));
+                        
+                        CustomUserDetails userDetails = new CustomUserDetails(user, authorities);
+                        
+                        Authentication authentication =
+                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                        
                             context.setAuthentication(authentication);
                             SecurityContextHolder.setContext(context);
                         });
-                    
+                        
                     }
-
+                    
                 } catch (Exception ex) {
                     SecurityContextHolder.clearContext();
                     log.error("Error setting authentication in security context", ex);}
-            }
-            
+
+            } 
         }
         
         filterChain.doFilter(request, response); 

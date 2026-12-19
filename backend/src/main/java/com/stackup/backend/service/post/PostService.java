@@ -26,6 +26,9 @@ import com.stackup.backend.service.post.dto.PostOverviewDTO;
 import com.stackup.backend.service.tag.TagSevice;
 import com.stackup.backend.service.tag.dto.TagSkeletonDTO;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service 
 public class PostService {
 
@@ -45,24 +48,23 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public ApiDataResponse<List<PostOverviewDTO>> getXPosts(Integer amount, Integer offset, Boolean tops, Long userId){
-
         // Get posts and take their ids
         Slice<PostOverviewDTO> posts = postRepository.findByOrder(userId, tops ? "likes" : "createdAt", PageRequest.of(offset, amount));
         List<Long> ids = posts.getContent().stream().map(PostOverviewDTO::id).collect(Collectors.toList());
         
         // Search for all tags used in those
         Map<Long, Set<String>> tags = ids.isEmpty()
-            ? Map.of()
-            : tagSevice.getPostTags(ids).stream().collect(
-                Collectors.groupingBy(PostsTags::getPostId, Collectors.mapping(PostsTags::getTagName, Collectors.toSet()))
-            );
+        ? Map.of()
+        : tagSevice.getPostTags(ids).stream().collect(
+            Collectors.groupingBy(PostsTags::getPostId, Collectors.mapping(PostsTags::getTagName, Collectors.toSet()))
+        );
         
         // Combine them
         List<PostOverviewDTO> finalPosts = posts.getContent()
-            .stream()
-            .map(p -> p.withTags(tags.getOrDefault(p.id(), Set.of())))
-            .collect(Collectors.toList());
-        
+        .stream()
+        .map(p -> p.withTags(tags.getOrDefault(p.id(), Set.of())))
+        .collect(Collectors.toList());
+
         return new ApiDataResponse<List<PostOverviewDTO>>(finalPosts, posts.hasNext());
     }
 

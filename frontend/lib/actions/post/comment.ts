@@ -1,14 +1,14 @@
 "use server"
 
 import { updateTag } from "next/cache";
-import apiFetch from "../apiFetch";
-import { getCookie } from "../token";
+import apiFetch from "../../apiFetch";
+import { getCookie } from "../../token";
 import { ApiResponse } from "@/types/api";
-import { CommentSchema, CommentSchemaType } from "../zod/commentSchema";
+import { CommentSchema, CommentSchemaType } from "../../zod/commentSchema";
 import { jwtDecode } from "jwt-decode";
 import { MyToken } from "@/types/token";
 
-export async function NewCommentAction({data, postId} : {data: CommentSchemaType, postId: number}): Promise<ApiResponse> {
+export async function newCommentAction({data, postId} : {data: CommentSchemaType, postId: number}): Promise<ApiResponse> {
     const validData = CommentSchema.safeParse(data);
 
     if(validData.error){

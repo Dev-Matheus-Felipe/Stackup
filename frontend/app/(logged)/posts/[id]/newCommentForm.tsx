@@ -1,6 +1,6 @@
 "use client"
 
-import { NewCommentAction } from "@/lib/actions/comment";
+import { newCommentAction } from "@/lib/actions/post/comment";
 import { CommentSchema, CommentSchemaType } from "@/lib/zod/commentSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -22,8 +22,8 @@ export default function NewCommentForm({postId} : {postId: string}){
   });
 
   async function handleNewComment(data: CommentSchemaType){
-    const res = await NewCommentAction({data, postId: parseInt(postId)});
-
+    const res = await newCommentAction({data, postId: parseInt(postId)});
+    console.log(res);
     if(res.ok){
       resetField("body");
 
@@ -34,7 +34,7 @@ export default function NewCommentForm({postId} : {postId: string}){
   }
   
   return (
-    <form className="w-full rounded" onSubmit={handleSubmit(handleNewComment)}>
+    <form className="w-full rounded sm:p-3" onSubmit={handleSubmit(handleNewComment)}>
       <label className="mb-3 block text-sm font-semibold text-white pb-3">
         Your Response
       </label>

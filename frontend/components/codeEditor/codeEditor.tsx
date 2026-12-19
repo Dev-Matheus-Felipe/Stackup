@@ -29,7 +29,7 @@ export default function CodeEditor({ value, onChange, readonly }: Props) {
   return (
     <CodeMirror
       value={value}
-      height={readonly ? "auto" : "250px"}
+      height={(readonly && value.length >= 1) ? "auto" : "250px"}
       theme={theme == "dark" ? githubDark : githubLight}
       extensions={[javascript()]}
       readOnly={readonly}

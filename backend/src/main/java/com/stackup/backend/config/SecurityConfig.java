@@ -15,26 +15,31 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.stackup.backend.service.oauth.CustomOauthService;
 import com.stackup.backend.service.rateLimit.RateLimitService;
+import com.stackup.backend.utils.oauth.OauthFailureHandler;
 import com.stackup.backend.utils.oauth.OauthSuccessHandler;
 
-import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 
 @EnableWebSecurity 
 @Configuration 
+@Slf4j
 public class SecurityConfig {
 
     private final JwtAuthenticator jwtAuthenticator;
     private final CustomOauthService customOauthService;
-    private final OauthSuccessHandler OauthSuccessHandler;
+    private final OauthSuccessHandler oauthSuccessHandler;
+    private final OauthFailureHandler oauthFailureHandler;
 
     public SecurityConfig(
         JwtAuthenticator jwtAuthenticator, 
         CustomOauthService customOauthService, 
-        OauthSuccessHandler OauthSuccessHandler
+        OauthSuccessHandler OauthSuccessHandler,
+        OauthFailureHandler oauthFailureHandler
     ) {
         this.jwtAuthenticator = jwtAuthenticator;
         this.customOauthService = customOauthService;
-        this.OauthSuccessHandler = OauthSuccessHandler;
+        this.oauthSuccessHandler = OauthSuccessHandler;
+        this.oauthFailureHandler = oauthFailureHandler;
     }
 
     @Bean
@@ -43,24 +48,15 @@ public class SecurityConfig {
         return http
             .csrf(c -> c.disable())
             .securityMatcher("/oauth2/**", "/login/oauth2/**")
-
+            
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-
+            
             .oauth2Login(oauth -> oauth
-                .userInfoEndpoint(ue -> ue.userService(customOauthService))
-
-                .successHandler(OauthSuccessHandler)
-
-                .failureHandler((request, response, exception) -> {
-                    exception.printStackTrace();
-
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.setContentType("application/json");
-                    response.getWriter().write("""
-                        {"ok": false, "error": "%s"}
-                    """.formatted(exception.getMessage()));
-                })
+                .userInfoEndpoint(uie -> uie.userService(customOauthService))
+                
+                .successHandler(oauthSuccessHandler)
+                .failureHandler(oauthFailureHandler)
             )
 
             .build();

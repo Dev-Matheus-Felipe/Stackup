@@ -1,7 +1,7 @@
 "use client"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Bookmark, Clock4, Heart, Link as LinkIcon  } from "lucide-react"
+import { Link as LinkIcon  } from "lucide-react"
 import Link from "next/link"
 import DynamicCodeEditor from "../codeEditor/dynamicCodeEditor";
 import { useQuery } from "@tanstack/react-query";
@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import { getUserIconColor } from "@/lib/general";
 import { ApiDataResponse } from "@/types/api";
 import { Skeleton } from "../ui/skeleton";
+import PostHeader from "./postHeader";
 
 export default function PostComponent({postId} : {postId: string}){
   const router = useRouter();
@@ -46,45 +47,10 @@ export default function PostComponent({postId} : {postId: string}){
   const UserAvatar = avatar.startsWith("https://") ? avatar : getUserIconColor({number: avatar});
 
   return (
-    <div className="flex flex-col w-full gap-5 es:p-7 p-5 rounded border border-(--border) bg-(--surface)">
+    <div className="flex flex-col col-span-1 gap-5 es:p-7 p-5 rounded border border-(--border) flex-1 bg-(--surface) overflow-scroll min-h-0">
 
       {/* HEADER */}
-      <div className="w-full flex flex-col border-b border-(--border) pb-5">
-
-        <div className="flex gap-3 items-center w-full relative">
-
-          {/* TAGS */}
-          { post.tags.map(t => (
-            <p key={t} className="text-(--orange-dark) px-3.5 py-1 rounded bg-(--orange)/20 text-xs font-bold">{t}</p>
-
-            ))
-          }
-
-          <Bookmark 
-            size={21} 
-            className="hover:text-(--orange) hover:fill-(--orange) cursor-pointer absolute right-2 top-1/2 -translate-y-1/2" 
-          />
-
-          <Heart 
-            size={21} 
-            className="hover:text-red-500 hover:fill-red-500 cursor-pointer absolute right-10 top-1/2 -translate-y-1/2" 
-          />
-        </div>
-
-        <h1 className="lg:text-2xl font-bold mt-6 mb-2">How does create login with both oauth2 and credentials with spring boot?</h1>
-
-        <div className="flex items-cneter gap-5">
-          <div className="flex items-center gap-2">
-            <Clock4 size={14} color="var(--muted)" />
-            <p className="text-(--muted) text-sm">Asked 4 days ago</p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Heart size={14} color="var(--muted)" />
-            <p className="text-(--muted) text-sm">{post.likedBy.length} Likes</p>
-          </div>
-        </div>
-      </div>
+      <PostHeader tags={post.tags} likedBy={post.likedBy} />
 
       {/* BODY */}
       <div>
@@ -92,9 +58,11 @@ export default function PostComponent({postId} : {postId: string}){
       </div>
 
       {/* CODE */}
-      { (post.code && post.code?.length >= 1) &&
-        <DynamicCodeEditor value={post.code} readonly={true} onChange={() => {}} />
-      }
+      { (post.code && post.code?.length >= 1) && (
+        <div className="flex-1 min-h-0 overflow-auto">
+            <DynamicCodeEditor value={post.code} readonly={true} onChange={() => {}} />
+        </div>
+      )}
 
 
       {/* FOOT */}

@@ -5,6 +5,6 @@ public record ApiGeneralResponse(
     String message
 ) {
     public ApiGeneralResponse(String message){
-        this(null, message);
+        this(true, message);
     }
 }

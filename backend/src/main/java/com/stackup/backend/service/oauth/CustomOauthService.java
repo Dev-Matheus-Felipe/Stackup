@@ -37,7 +37,7 @@ public class CustomOauthService extends DefaultOAuth2UserService {
         String avatar = oAuth2User.getAttribute("picture");
 
         List<GrantedAuthority> authorities = List.of(
-                new SimpleGrantedAuthority("EMAIL_VERIFIED")
+            new SimpleGrantedAuthority("EMAIL_VERIFIED")
         );
 
 
@@ -59,7 +59,6 @@ public class CustomOauthService extends DefaultOAuth2UserService {
             existingUser.setEmailVerified(true);
             existingUser.setName(name);
             
-            log.warn(name);
             userRepository.save(existingUser);
 
             return new CustomUserDetails(existingUser, authorities);
