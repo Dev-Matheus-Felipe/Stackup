@@ -1,7 +1,7 @@
 "use client"
 
 import { getData } from "@/lib/actions/main";
-import { NewQuestionAction } from "@/lib/actions/question";
+import { newQuestionAction } from "@/lib/actions/post/question";
 import { QuestionSchema, QuestionSchemaType } from "@/lib/zod/questionSchema";
 import { TopTag } from "@/types/tags";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,7 +51,7 @@ export default function QuestionForm(){
   async function handleInsertQuestion(data: QuestionSchemaType){
     const loading = toast.loading("Creating post...");
     
-    const res = await NewQuestionAction({data});
+    const res = await newQuestionAction({data});
 
     if(!res.ok){
       toast.error(res.message, {id: loading});

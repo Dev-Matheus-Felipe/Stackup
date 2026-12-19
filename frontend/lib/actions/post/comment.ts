@@ -19,10 +19,10 @@ export async function newCommentAction({data, postId} : {data: CommentSchemaType
 
     const options: RequestInit = {
         method: "POST",
-        body: JSON.stringify({body: validData.data.body, postId})
+        body: JSON.stringify(validData.data)
     }
 
-    const res = await apiFetch<ApiResponse>({endpoint: "/comments/new", options, token});
+    const res = await apiFetch<ApiResponse>({endpoint: `/comments/posts/${postId}`, options, token});
     
     if(res.ok && token){
         const data = jwtDecode<MyToken>(token);

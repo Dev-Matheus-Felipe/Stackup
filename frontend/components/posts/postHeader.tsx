@@ -1,28 +1,47 @@
-"use clinet"
+"use client";
 
 import newLikeAction from "@/lib/actions/post/like";
 import useUserInfo from "@/lib/hooks/useUserInfo";
-import { Bookmark, Clock4, Heart  } from "lucide-react"
-import { startTransition, useOptimistic, useState } from "react";
+import { Bookmark, Clock4, Heart } from "lucide-react";
+import { startTransition, useEffect, useOptimistic, useState } from "react";
+import { toast } from "sonner";
 
-export default function PostHeader({tags, likedBy} : {tags: string[], likedBy: number[]}){
+export default function PostHeader({
+  tags,
+  likedBy,
+  postId,
+}: {
+  tags: string[];
+  likedBy: number[];
+  postId: string;
+}) {
   const [likes, setLikes] = useState<number[]>(likedBy);
   const [optimistic, setOptimistic] = useOptimistic(likes);
-
   const { id } = useUserInfo();
 
-  async function handleLike(){
+  
+  const isLiked = id != null && optimistic.find(l => l == id);
+  
+  function handleLike() {
+    if (id == null) return;
+    
     startTransition(async () => {
-      setOptimistic( prev => prev.find(p => p == id) 
-        ? [...prev.filter(p => p != id)] 
-        : [...prev, id]
-      );
+      setOptimistic((prev) => prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]);
+    
+      const newValue = await newLikeAction<number[]>({ postId });
 
-      const newValue = await newLikeAction({userId: id});
-      setLikes(newValue);
+      if (!newValue.ok) {
+        toast.error("Something went wrong!");
+        return;
+      }
+      
+      setLikes(newValue.data);
     });
   }
 
+  useEffect(() => {
+    setLikes(likedBy);
+  }, [likedBy]);
 
   return (
     <div className="w-full flex flex-col border-b border-(--border) pb-5">
@@ -43,7 +62,8 @@ export default function PostHeader({tags, likedBy} : {tags: string[], likedBy: n
         <button className="cursor-pointer" onClick={()=> handleLike()}>
           <Heart 
             size={21} 
-            className="hover:text-red-500 hover:fill-red-500 absolute right-8 top-1/2 -translate-y-1/2" 
+            className={`hover:text-red-500 hover:fill-red-500 absolute right-8 top-1/2 -translate-y-1/2 
+            ${isLiked && "fill-red-500! text-red-500"}`} 
           />
         </button>
       </div>

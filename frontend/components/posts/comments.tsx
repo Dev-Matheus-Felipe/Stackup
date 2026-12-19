@@ -6,17 +6,17 @@ import { getUserIconColor } from "@/lib/general";
 import { ApiInfinityResponse } from "@/types/api";
 import { Commment } from "@/types/comments";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Heart } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useRef } from "react";
 import { Skeleton } from "../ui/skeleton";
+import CommentLike from "./commentLike";
 
 export default function CommentsComponent({postId} : {postId: string}){
   const ref = useRef<HTMLDivElement>(null);
 
   const { data, isFetchingNextPage,  hasNextPage, fetchNextPage, isLoading, error } = useInfiniteQuery({
     queryKey: ["posts", postId, "comments"],
-    queryFn: ({pageParam}) => getData<ApiInfinityResponse<Commment>>({endpoint: `/comments/post/${postId}?offset=${pageParam}&amount=5`}),
+    queryFn: ({pageParam}) => getData<ApiInfinityResponse<Commment>>({endpoint: `/comments/posts/${postId}?offset=${pageParam}&amount=5`}),
 
     initialPageParam: 0,
     staleTime: 1000 * 60,
@@ -63,7 +63,7 @@ export default function CommentsComponent({postId} : {postId: string}){
 
   return (
     <div className="col-span-1 border-b border-(--border) overflow-scroll">
-      <h1 className="mb-5 font-semibold sm:px-3">{comments.length} Response{comments.length != 1 && "s"}</h1>
+      <h1 className=" font-semibold sm:px-3">{comments.length} Response{comments.length != 1 && "s"}</h1>
 
       <div className="flex flex-col gap-7  sm:p-3 overflow-auto rounded h-min">
 
@@ -77,7 +77,7 @@ export default function CommentsComponent({postId} : {postId: string}){
               const userIcon = userHasIcon ? author.avatar : getUserIconColor({number: author.avatar});
 
               return (
-                <div className="bg-(--surface) border border-(--border) p-7 flex flex-col gap-4" key={c.id}>
+                <div className="bg-(--surface) border border-(--border) py-7 px-3 flex flex-col gap-4" key={c.id}>
 
                     {/* HEADER */}
                     <div className="flex items-center justify-between w-full pb-5 border-b border-(--border) relative">
@@ -100,10 +100,7 @@ export default function CommentsComponent({postId} : {postId: string}){
                         </div>
                       </div>
 
-                      <Heart 
-                        size={16} 
-                        className="hover:text-red-500 hover:fill-red-500 cursor-pointer absolute right-2 top-0" 
-                      />
+                      <CommentLike likedBy={c.likedBy} commentId={c.id} />
                     </div>
 
                     <p className="text-sm">
@@ -113,7 +110,6 @@ export default function CommentsComponent({postId} : {postId: string}){
               )
           })
         }
-
 
         {hasNextPage && <div ref={ref} className="h-px -mt-7" />}
       </div>  

@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.stackup.backend.dto.api.ApiDataResponse;
+import com.stackup.backend.dto.api.ApiDataUpdateResponse;
 import com.stackup.backend.dto.api.ApiGeneralResponse;
 import com.stackup.backend.entity.CustomUserDetails;
 import com.stackup.backend.service.post.PostService;
@@ -15,6 +16,7 @@ import com.stackup.backend.service.post.dto.PostOverviewDTO;
 import jakarta.validation.Valid;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -49,10 +51,34 @@ public class PostController {
         @AuthenticationPrincipal CustomUserDetails userDetails,
         @Valid @RequestBody NewPostDTO postDTO
     ) {
-        ApiGeneralResponse res = postService.InsertNewPost(postDTO, userDetails.getId());
+        ApiGeneralResponse res = postService.insertNewPost(postDTO, userDetails.getId());
         return ResponseEntity.ok(res);
     }
 
+
+    /* 
+    @PatchMapping("/{id}")
+    public ResponseEntity<ApiDataResponse<List<Long>>> updatePost(
+        @AuthenticationPrincipal CustomUserDetails authenticationPrincipal,
+        @Valid @RequestBody PostUpdateDTO postUpdateDTO,
+        @RequestParam("id") Long id
+    ) {
+        ApiDataResponse<List<Long>> res = postService.updatePost(authenticationPrincipal.getId(), id, postUpdateDTO);
+        return ResponseEntity.ok(res);
+    } */
+    
+
+
+    @PostMapping("/{id}/like")
+    public ResponseEntity<ApiDataUpdateResponse<Set<Long>>> updateLike(
+        @AuthenticationPrincipal CustomUserDetails authenticationPrincipal,
+        @PathVariable("id") Long id
+    ) {
+        ApiDataUpdateResponse<Set<Long>> res = postService.like(authenticationPrincipal.getId(), id);
+        return ResponseEntity.ok(res);
+    }
+    
+    
     @GetMapping("/{id}")
     public ResponseEntity<ApiDataResponse<PostDTO>> getPostData(@PathVariable("id") Long id) {
         ApiDataResponse<PostDTO> res = postService.getPost(id);

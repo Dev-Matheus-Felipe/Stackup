@@ -1,7 +1,6 @@
 package com.stackup.backend.service.post.dto;
 
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -23,7 +22,7 @@ public record PostDTO(
     List<String> tags
 ) {
     
-    public static PostDTO from(Post p){
+    public static PostDTO from(Post p, Set<Long> likedBy){
         return new PostDTO(
             p.getId(),
             p.getTitle(),
@@ -32,7 +31,7 @@ public record PostDTO(
             p.getCode(),
             p.getCodeType(),
             UserOverviewDTO.from(p.getAuthor()),
-            new HashSet<Long>(),
+            likedBy,
             
             p.getTags().stream().map(Tag::getName).collect(Collectors.toList())
         );

@@ -13,6 +13,7 @@ import { getUserIconColor } from "@/lib/general";
 import { ApiDataResponse } from "@/types/api";
 import { Skeleton } from "../ui/skeleton";
 import PostHeader from "./postHeader";
+import { toast } from "sonner";
 
 export default function PostComponent({postId} : {postId: string}){
   const router = useRouter();
@@ -29,16 +30,16 @@ export default function PostComponent({postId} : {postId: string}){
     if (failed) router.push("/");
   }, [failed, router]);
 
-  if (failed || !res){
+  if (failed){
     return (
-      <div className="w-full h-full justify-center items-center flex flex-col border border-(--border) py-13 rounded">
+      <div className="w-full h-full flex-1 justify-center items-center flex flex-col border border-(--border) py-13 rounded">
         <h1 className="sm:text-2xl font-bold">Post Unavaliable</h1>
         <p className="text-(--muted) sm:text-sm text-xs underline">We couldn't reach the post, please try again later.</p>
       </div>
     );
   
-  } else if(isLoading){
-    return <Skeleton className="w-full h-70 rounded bg-(--loading-color)" />
+  } else if(isLoading || !res){
+    return <Skeleton className="w-full h-full rounded bg-(--loading-color)" />
   }
 
   const post = res.data;
@@ -46,23 +47,31 @@ export default function PostComponent({postId} : {postId: string}){
   const { avatar, username } = post.author;
   const UserAvatar = avatar.startsWith("https://") ? avatar : getUserIconColor({number: avatar});
 
+  function copyLink(){
+    toast.success("linked copied successfully.");
+    navigator.clipboard.writeText(window.location.href);
+  }
+
   return (
-    <div className="flex flex-col col-span-1 gap-5 es:p-7 p-5 rounded border border-(--border) flex-1 bg-(--surface) overflow-scroll min-h-0">
+    <div 
+      className={`flex flex-col col-span-1 gap-3 es:p-7 p-5 rounded border justify-between border-(--border) h-fit overflow-auto 
+      max-h-full bg-(--surface)  min-h-0`}
+    >
 
-      {/* HEADER */}
-      <PostHeader tags={post.tags} likedBy={post.likedBy} />
+      <div className="flex flex-col gap-5 min-h-0">
+        {/* HEADER */}
+        <PostHeader tags={post.tags} likedBy={post.likedBy} postId={postId} />
 
-      {/* BODY */}
-      <div>
+        {/* BODY */}
         { post.body }
-      </div>
 
-      {/* CODE */}
-      { (post.code && post.code?.length >= 1) && (
-        <div className="flex-1 min-h-0 overflow-auto">
-            <DynamicCodeEditor value={post.code} readonly={true} onChange={() => {}} />
-        </div>
-      )}
+        {/* CODE */}
+        { (post.code && post.code?.length >= 1) && (
+          <div className="flex-1 min-h-0 overflow-auto">
+              <DynamicCodeEditor value={post.code} readonly={true} onChange={() => {}} />
+          </div>
+        )}
+      </div>
 
 
       {/* FOOT */}
@@ -92,7 +101,7 @@ export default function PostComponent({postId} : {postId: string}){
 
         <div className="flex items-center gap-2 text-(--muted) text-sm hover:text-(--orange) cursor-pointer">
           <LinkIcon size={16} />
-          <p>Share</p>
+          <p onClick={() => copyLink()}>Share</p>
         </div>
       </div>
     </div>

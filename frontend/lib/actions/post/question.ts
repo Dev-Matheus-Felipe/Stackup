@@ -1,14 +1,15 @@
 "use server"
 
 import { updateTag } from "next/cache";
-import apiFetch from "../apiFetch";
-import { getCookie } from "../token";
-import { QuestionSchema, QuestionSchemaType } from "../zod/questionSchema";
+
 import { ApiResponse } from "@/types/api";
 import { jwtDecode } from "jwt-decode";
 import { MyToken } from "@/types/token";
+import { getCookie } from "@/lib/token";
+import { QuestionSchema, QuestionSchemaType } from "@/lib/zod/questionSchema";
+import apiFetch from "@/lib/apiFetch";
 
-export async function NewQuestionAction({data} : {data: QuestionSchemaType}): Promise<ApiResponse> {
+export async function newQuestionAction({data} : {data: QuestionSchemaType}): Promise<ApiResponse> {
     const validData = QuestionSchema.safeParse(data);
 
     if(validData.error){

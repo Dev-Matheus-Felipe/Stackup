@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.stackup.backend.dto.api.ApiDataResponse;
 import com.stackup.backend.dto.api.ApiGeneralResponse;
+import com.stackup.backend.dto.api.ApiDataUpdateResponse;
 import com.stackup.backend.entity.Post;
 import com.stackup.backend.entity.Tag;
 import com.stackup.backend.entity.User;
@@ -45,7 +46,6 @@ public class PostService {
     // Search for some posts, I can be used on Infinite Scroll
     // Fristly i take all post ids and their tags separated for then combine both and return to the user 
     // It was made like this to avoid N + 1 Queries
-
     @Transactional(readOnly = true)
     public ApiDataResponse<List<PostOverviewDTO>> getXPosts(Integer amount, Integer offset, Boolean tops, Long userId){
         // Get posts and take their ids
@@ -69,20 +69,20 @@ public class PostService {
     }
 
     //  Get some post based on its id
-
     @Transactional (readOnly = true)
     public ApiDataResponse<PostDTO> getPost(Long id){
         Post post = postRepository.findById(id)
             .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Post not found!"));
 
-        PostDTO validPost = PostDTO.from(post);
+        Set<Long> likedBy = postRepository.findPostLikes(id);
+
+        PostDTO validPost = PostDTO.from(post, likedBy);
         return new ApiDataResponse<PostDTO>(validPost);
     }
 
 
     // Create a new Post: I get the tags ids separated and save in the database
-
-    public ApiGeneralResponse InsertNewPost(NewPostDTO postDTO, Long userId) {
+    public ApiGeneralResponse insertNewPost(NewPostDTO postDTO, Long userId) {
         
         User user = userRepository
             .findById(userId)
@@ -95,5 +95,23 @@ public class PostService {
         postRepository.save(new Post(postDTO, user, validTags));
 
         return new ApiGeneralResponse("Post created successfully.");
+    }
+
+
+    // like or dislike a post
+    @Transactional
+    public ApiDataUpdateResponse<Set<Long>> like(Long userId, Long postId){
+        Set<Long> likedBy = postRepository.findPostLikes(postId);
+         
+        if(likedBy.contains(userId)){
+            postRepository.removeLike(userId, postId);
+            likedBy.remove(userId);
+
+        } else {
+            postRepository.addLike(userId, postId);
+            likedBy.add(userId);
+        }
+        
+        return new ApiDataUpdateResponse<Set<Long>>(likedBy);
     }
 }
