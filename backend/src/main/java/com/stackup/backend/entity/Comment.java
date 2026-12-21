@@ -58,10 +58,13 @@ public class Comment {
   )
   private Set<User> likedBy = new HashSet<User>(); 
 
+  @Column(name = "likes_count")
+  private Integer likesCount;
 
   public Comment(User user, Post post, NewCommentDTO newCommentDTO){
     this.author = user;
     this.post = post;
     this.body = newCommentDTO.body();
+    this.likesCount = 0;
   }
 }

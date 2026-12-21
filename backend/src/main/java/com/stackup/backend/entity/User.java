@@ -19,6 +19,9 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -72,6 +75,15 @@ public class User {
     @OneToMany(mappedBy = "author")
     private List<Post> posts = new ArrayList<>();
 
+
+    @ManyToMany
+    @JoinTable(
+        name = "post_favorites",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "post_id")
+    )
+    List<Post> savedPosts;
+
     public User(
         String name, 
         String username, 
@@ -83,7 +95,7 @@ public class User {
         this.email = email;
         this.password = password;
     }
-
+    
     public User(
         String name, 
         String username, 

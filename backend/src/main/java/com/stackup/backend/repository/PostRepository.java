@@ -33,21 +33,17 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
             null,
             size(p.comments),
-            size(p.likedBy),
+            p.likesCount,
 
             CASE WHEN EXISTS (
-                SELECT 1 FROM p.likedBy u WHERE u.id = :currentUserId
+                SELECT 1 FROM p.likedBy u WHERE u.id = :userId
             ) THEN true ELSE false END
         ) 
             
         FROM Post p 
         JOIN p.author a 
-
-        ORDER BY 
-            CASE WHEN :orderBy = 'likes' THEN size(p.likedBy) END DESC, 
-            p.createdAt DESC
     """)
-    Slice<PostOverviewDTO> findByOrder(@Param ("currentUserId") Long currentUserId, @Param ("orderBy") String orderBy, Pageable pageable);
+    Slice<PostOverviewDTO> findByOrder(@Param("userId") Long userId, Pageable pageable);
 
 
     // Get post and the author by its id
@@ -85,10 +81,39 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     @Query(value = "INSERT INTO posts_likes(post_id, user_id) VALUES(:postId, :userId)", nativeQuery = true)
     void addLike(@Param("userId") Long userid, @Param("postId") Long postId);
 
-    @Query(
-        value = "SELECT EXISTS(SELECT 1 FROM posts_likes WHERE post_id = :postId AND user_id = :userId)",
-        nativeQuery = true
-    )
+    @Query(value = "SELECT EXISTS(SELECT 1 FROM posts_likes WHERE post_id = :postId AND user_id = :userId)", nativeQuery = true)
     boolean existsLike(@Param("postId") Long postId, @Param("userId") Long userId);
+
+
+
+    @Query(value = """
+        SELECT new com.stackup.backend.service.post.dto.PostOverviewDTO(
+            p.id,
+            p.title,
+            p.body,
+            p.createdAt,
+            
+            new com.stackup.backend.service.user.dto.UserOverviewDTO(
+                a.id,
+                a.username,
+                a.avatar
+            ),
+
+            null,
+            size(p.comments),
+            p.likesCount,
+
+            CASE WHEN EXISTS (
+                SELECT 1 FROM p.likedBy lu WHERE lu.id = :userId
+            ) THEN true ELSE false END
+        ) 
+            
+        FROM User u
+        JOIN u.savedPosts p
+        JOIN p.author a
+
+        WHERE u.id = :userId
+    """)
+    Slice<PostOverviewDTO> findSavedPosts(@Param ("userId") Long userId, Pageable pageable);
 }
 

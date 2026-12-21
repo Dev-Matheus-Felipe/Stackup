@@ -85,6 +85,8 @@ public class Post {
   private Set<User> likedBy = new HashSet<User>();
 
 
+  @Column(name = "likes_count")
+  private Integer likesCount;
   
 
   public Post(NewPostDTO postDTO, User user, Set<Tag> validTags){
@@ -94,6 +96,7 @@ public class Post {
     this.codeType = postDTO.codeType();
     this.tags = validTags;
     this.author = user;
+    this.likesCount = 0;
   }
 
 }

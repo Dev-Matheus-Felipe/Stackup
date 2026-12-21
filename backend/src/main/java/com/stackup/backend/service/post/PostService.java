@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,8 +49,12 @@ public class PostService {
     // It was made like this to avoid N + 1 Queries
     @Transactional(readOnly = true)
     public ApiDataResponse<List<PostOverviewDTO>> getXPosts(Integer amount, Integer offset, Boolean tops, Long userId){
+        Sort sort = tops
+            ? Sort.by(Sort.Order.desc("likesCount"), Sort.Order.desc("createdAt"))
+            : Sort.by(Sort.Order.by("createdAt"));
+
         // Get posts and take their ids
-        Slice<PostOverviewDTO> posts = postRepository.findByOrder(userId, tops ? "likes" : "createdAt", PageRequest.of(offset, amount));
+        Slice<PostOverviewDTO> posts = postRepository.findByOrder(userId, PageRequest.of(offset, amount, sort));
         List<Long> ids = posts.getContent().stream().map(PostOverviewDTO::id).collect(Collectors.toList());
         
         // Search for all tags used in those
@@ -113,5 +118,14 @@ public class PostService {
         }
         
         return new ApiDataUpdateResponse<Set<Long>>(likedBy);
+    }
+
+
+
+    public ApiDataResponse<List<PostOverviewDTO>> getSavedPosts(Integer amount, Integer offset, Long userId){
+        Sort sort = Sort.by(Sort.Order.by("createdAt"));
+        Slice<PostOverviewDTO> posts = postRepository.findSavedPosts(userId, PageRequest.of(offset, amount, sort));
+
+        return new ApiDataResponse<List<PostOverviewDTO>>(posts.getContent(), posts.hasNext());
     }
 }

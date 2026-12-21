@@ -20,7 +20,7 @@ export default function PrivateContent(){
 
   } = useInfiniteQuery({
     queryKey: ["home","posts"],
-    queryFn: ({pageParam}) => getData<ApiInfinityResponse<PostOverview[]>>({endpoint: `/posts/some?amount=10&offset=${pageParam}`}), 
+    queryFn: ({pageParam}) => getData<ApiInfinityResponse<PostOverview[]>>({endpoint: `/posts?amount=10&offset=${pageParam}`}), 
     initialPageParam: 0,
 
     staleTime: 1000 * 60 * 10,

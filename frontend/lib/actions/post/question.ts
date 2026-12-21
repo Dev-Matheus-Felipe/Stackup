@@ -23,7 +23,7 @@ export async function newQuestionAction({data} : {data: QuestionSchemaType}): Pr
         body: JSON.stringify(validData.data)
     }
 
-    const res = await apiFetch<ApiResponse>({endpoint: "/posts/new", options, token});
+    const res = await apiFetch<ApiResponse>({endpoint: "/posts", options, token});
     
     if(res.ok && token){
         const data =  jwtDecode<MyToken>(token);

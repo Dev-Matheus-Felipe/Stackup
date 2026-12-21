@@ -1,7 +1,6 @@
 package com.stackup.backend.repository;
 
 import java.util.List;
-import java.util.Set;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -21,7 +20,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
             c.id,
             c.body,
             c.createdAt,
-            size(c.likedBy),
+            c.likesCount,
 
             'comment'
         ) 

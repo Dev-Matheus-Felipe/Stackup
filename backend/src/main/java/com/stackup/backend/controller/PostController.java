@@ -35,8 +35,8 @@ public class PostController {
         this.postService = postService;
     }
 
-    @GetMapping("/some")
-    public ResponseEntity<ApiDataResponse<List<PostOverviewDTO>>> getSomePosts(
+    @GetMapping
+    public ResponseEntity<ApiDataResponse<List<PostOverviewDTO>>> getPosts(
         @AuthenticationPrincipal CustomUserDetails userDetails,
         @RequestParam Integer amount, 
         @RequestParam(defaultValue = "0") Integer offset,
@@ -46,12 +46,22 @@ public class PostController {
         return ResponseEntity.ok(res);
     }
 
-    @PostMapping("/new")
+    @PostMapping
     public ResponseEntity<ApiGeneralResponse> insertPost(
         @AuthenticationPrincipal CustomUserDetails userDetails,
         @Valid @RequestBody NewPostDTO postDTO
     ) {
         ApiGeneralResponse res = postService.insertNewPost(postDTO, userDetails.getId());
+        return ResponseEntity.ok(res);
+    }
+
+    @GetMapping("/saved")
+    public ResponseEntity<ApiDataResponse<List<PostOverviewDTO>>> getSavedPost(
+        @AuthenticationPrincipal CustomUserDetails authenticationPrincipal,
+        @RequestParam(defaultValue = "0") Integer offset,
+        @RequestParam Integer amount
+    ){
+        ApiDataResponse<List<PostOverviewDTO>> res = postService.getSavedPosts(amount, offset, authenticationPrincipal.getId());
         return ResponseEntity.ok(res);
     }
 
@@ -80,7 +90,7 @@ public class PostController {
     
     
     @GetMapping("/{id}")
-    public ResponseEntity<ApiDataResponse<PostDTO>> getPostData(@PathVariable("id") Long id) {
+    public ResponseEntity<ApiDataResponse<PostDTO>> getUniquePost(@PathVariable("id") Long id) {
         ApiDataResponse<PostDTO> res = postService.getPost(id);
         return ResponseEntity.ok(res);
     }

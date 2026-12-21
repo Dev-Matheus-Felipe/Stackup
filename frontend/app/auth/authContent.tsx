@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "cn";
 import Link from "next/link";
+import Image from "next/image";
 
 // MANAGE AUTH METHODS DYNAMICLY INSTEAD OF CREATING ONE FOR EACH OF THEM
 
@@ -200,15 +201,23 @@ export default function AuthContent(){
 
           <div className="flex gap-3 text-sm">
             <button 
-              className="hover:border-(--muted) cursor-pointer w-1/2 text-center py-2.5 font-semibold border border-(--border) rounded"
-              onClick={() => window.location.assign("http://localhost/oauth2/authorization/google")}     
-            >
+              type="button"
+              className={`hover:border-(--orange) hover:text-(--orange) cursor-pointer w-1/2 py-3 font-semibold border border-(--border)
+                flex gap-3 items-center justify-center`}
+                onClick={() => window.location.assign("http://localhost/oauth2/authorization/google")}     
+                >
+              <Image src={"/google.png"} alt={"google"} width={20} height={20} />
               Google
             </button> 
             
-            <button className="hover:border-(--muted) cursor-pointer w-1/2 text-center py-2.5 font-semibold border border-(--border) rounded">
-              Github
-            </button>
+            <button 
+              type="button"
+              className={`hover:border-(--orange) hover:text-(--orange) cursor-pointer w-1/2 py-3 font-semibold border border-(--border)
+              flex gap-3 items-center justify-center`}
+            >
+                <Image src={"/githubIcon.png"} alt={"github"} width={20} height={20} />
+                Github
+            </button> 
           </div>
         </div>
 
