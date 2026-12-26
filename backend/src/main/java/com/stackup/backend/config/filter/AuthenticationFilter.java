@@ -1,9 +1,10 @@
-package com.stackup.backend.config;
+package com.stackup.backend.config.filter;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -14,8 +15,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.stackup.backend.entity.CustomUserDetails;
+import com.stackup.backend.enums.TokenType;
 import com.stackup.backend.repository.UserRepository;
-import com.stackup.backend.service.TokenService;
+import com.stackup.backend.service.token.TokenService;
 
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
@@ -26,12 +28,15 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
-public class JwtAuthenticator extends OncePerRequestFilter {
+public class AuthenticationFilter extends OncePerRequestFilter {
 
     private final TokenService tokenService;
     private final UserRepository userRepository;
 
-    public JwtAuthenticator(TokenService tokenService, UserRepository userRepository){
+    @Value("${JWT_ACCESS_TOKEN}")
+    private String accessKey;
+
+    public AuthenticationFilter(TokenService tokenService, UserRepository userRepository){
         this.tokenService = tokenService;
         this.userRepository = userRepository;
     }
@@ -42,12 +47,19 @@ public class JwtAuthenticator extends OncePerRequestFilter {
     
 		String header = request.getHeader("Authorization");         
         
-        if(header != null && header.startsWith("Bearer ")){
-            Claims claims = tokenService.validateToken(header.substring(7));
+        try {
+            if(header != null && header.startsWith("Bearer ")){
+                Claims claims = tokenService.validateToken(header.substring(7), accessKey);
 
-            if (claims != null) {
-                
-                try {
+                String tokenKeyType = claims.get("tokenType", String.class);
+
+                if ( claims != null && 
+                    (
+                        TokenType.ACCESS.name().equals(tokenKeyType) ||
+                        TokenType.PENDING.name().equals(tokenKeyType)
+                    )
+                ) {
+                    
                     if(claims != null){
                         Long userId = Long.parseLong(claims.getSubject());
                         
@@ -56,8 +68,8 @@ public class JwtAuthenticator extends OncePerRequestFilter {
                             List<GrantedAuthority> authorities = new ArrayList<>();
                             
                             authorities.add(new SimpleGrantedAuthority(user.getEmailVerified() 
-                            ? "EMAIL_VERIFIED" 
-                            : "EMAIL_PENDING"
+                                ? "EMAIL_VERIFIED" 
+                                : "EMAIL_PENDING"
                         ));
                         
                         CustomUserDetails userDetails = new CustomUserDetails(user, authorities);
@@ -69,15 +81,14 @@ public class JwtAuthenticator extends OncePerRequestFilter {
                             SecurityContextHolder.setContext(context);
                         });
                         
-                    }
-                    
-                } catch (Exception ex) {
-                    SecurityContextHolder.clearContext();
-                    log.error("Error setting authentication in security context", ex);}
-
-            } 
-        }
-        
+                    }   
+                } 
+            }
+        } catch (Exception ex) {
+            SecurityContextHolder.clearContext();
+            log.error("Error setting authentication in security context", ex);}
+            
+            
         filterChain.doFilter(request, response); 
     }
 }

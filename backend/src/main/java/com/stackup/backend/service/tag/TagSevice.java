@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -26,6 +27,7 @@ public class TagSevice {
     }
 
     // Top; All - Tages
+    @Cacheable(cacheNames = "tags", key = "#amount")
     public ApiDataResponse<List<TagCount>> getTops(Integer amount){
         Pageable pageable = amount == 0
             ? Pageable.unpaged()

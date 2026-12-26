@@ -14,6 +14,8 @@ import com.stackup.backend.service.post.dto.PostDTO;
 import com.stackup.backend.service.post.dto.PostOverviewDTO;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 
 import java.util.List;
 import java.util.Set;
@@ -38,8 +40,8 @@ public class PostController {
     @GetMapping
     public ResponseEntity<ApiDataResponse<List<PostOverviewDTO>>> getPosts(
         @AuthenticationPrincipal CustomUserDetails userDetails,
-        @RequestParam Integer amount, 
-        @RequestParam(defaultValue = "0") Integer offset,
+        @RequestParam(defaultValue = "5") @Min(1) @Max(50) Integer amount, 
+        @RequestParam(defaultValue = "0") @Min(0) Integer offset,
         @RequestParam(defaultValue = "false") Boolean tops
     ) {
         ApiDataResponse<List<PostOverviewDTO>> res = postService.getXPosts(amount, offset, tops, userDetails.getId());
@@ -58,8 +60,8 @@ public class PostController {
     @GetMapping("/saved")
     public ResponseEntity<ApiDataResponse<List<PostOverviewDTO>>> getSavedPost(
         @AuthenticationPrincipal CustomUserDetails authenticationPrincipal,
-        @RequestParam(defaultValue = "0") Integer offset,
-        @RequestParam Integer amount
+        @RequestParam(defaultValue = "3") @Min(1) @Max(50) Integer amount,
+        @RequestParam(defaultValue = "0") @Min(0) Integer offset
     ){
         ApiDataResponse<List<PostOverviewDTO>> res = postService.getSavedPosts(amount, offset, authenticationPrincipal.getId());
         return ResponseEntity.ok(res);

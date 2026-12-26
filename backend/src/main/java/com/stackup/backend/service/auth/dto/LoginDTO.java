@@ -12,11 +12,14 @@ public record LoginDTO(
 
     @NotBlank(message = "Invalid email!")
     @Size(min = 8, max = 250, message= "Invalid size!")
-    String password
+    String password,
+
+    Boolean rememberMe
     
 ) {
     public LoginDTO {
         email = email == null ? null : email.trim();
         password = password == null ? null : password.trim();
+        rememberMe = rememberMe == null ? false : rememberMe;
     }
 }

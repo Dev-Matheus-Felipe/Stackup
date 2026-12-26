@@ -1,0 +1,18 @@
+CREATE TABLE refresh_tokens(
+    id BIGSERIAL PRIMARY KEY,
+    token_hash VARCHAR(250) NOT NULL UNIQUE,
+    expires_at TIMESTAMP NOT NULL,
+    user_id BIGINT REFERENCES users(id) NOT NULL
+);
+
+
+ALTER TABLE posts 
+    ALTER COLUMN created_at TYPE TIMESTAMP,
+    ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+
+
+
+ALTER TABLE comments 
+    ALTER COLUMN created_at TYPE TIMESTAMP,
+    ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
+

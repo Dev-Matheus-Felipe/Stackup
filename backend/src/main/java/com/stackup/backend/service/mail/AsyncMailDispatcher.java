@@ -1,12 +1,13 @@
 package com.stackup.backend.service.mail;
 
+import java.util.List;
+
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.support.TransactionTemplate;
 
-import com.stackup.backend.repository.UserVerificationRepository;
 
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -18,27 +19,19 @@ import lombok.extern.slf4j.Slf4j;
 public class AsyncMailDispatcher {
 
     private final JavaMailSender mailSender;
-    private final UserVerificationRepository userVerificationRepository;
-    private final TransactionTemplate transactionTemplate;
+    private final StringRedisTemplate redis;
 
     @Async("mailExecutor")
-    public void sendWithCompensation(MimeMessage message, Long verificationId) {
+    public void sendWithCompensation(MimeMessage message, Long userId) {
         try {
-            log.debug("Disparando e-mail em segundo plano (verificationId={})", verificationId);
             mailSender.send(message);
-
-            log.debug("E-mail enviado com sucesso (verificationId={})", verificationId);
-
         } catch (MailException ex) {
-            log.error("Falha no envio assíncrono, removendo verificação id={}", verificationId, ex);
-            
-            try {
-                transactionTemplate.executeWithoutResult(status ->
-                    userVerificationRepository.deleteById(verificationId)
-                );
-            } catch (Exception cleanupEx) {
-                log.error("Erro ao limpar UserVerification id={}", verificationId, cleanupEx);
-            }
+            log.error("Falha ao enviar e-mail para userId={}", userId, ex);
+            redis.delete(List.of(
+                "code_verification:" + userId,
+                "code_attempts:" + userId,
+                "cooldown:" + userId
+            ));
         }
     }
 }

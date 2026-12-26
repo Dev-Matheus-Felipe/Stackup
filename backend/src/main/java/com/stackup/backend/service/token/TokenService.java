@@ -1,17 +1,14 @@
-package com.stackup.backend.service;
+package com.stackup.backend.service.token;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.Instant;
 import java.util.Date;
 
 import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.stackup.backend.entity.User;
-import com.stackup.backend.exception.ApiException;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -21,12 +18,15 @@ import io.jsonwebtoken.security.Keys;
 @Service 
 public class TokenService {
 
-    @Value("${JWT_TOKEN}")
-    private String secret;
+    @Value("${JWT_ACCESS_TOKEN}")
+    private String accessKey;
+
+    @Value("${JWT_REFRESH_TOKEN}")
+    private String refreshKey;
 
     // Create a new Token
-    public String createStackupToken(User user){
-        SecretKey secretKey = getSecretKey();
+    public String createAcessToken(User user){
+        SecretKey key = getSecretKey(accessKey);
 
         String jws = Jwts.builder()
             .subject(user.getId().toString())
@@ -34,58 +34,55 @@ public class TokenService {
             .claim("avatar", user.getAvatar())
             .claim("username", user.getUsername())
             .claim("email_verified", user.getEmailVerified())
+            .claim("tokenType", "ACCESS")
 
             .issuer("Stackup")
-            .expiration(new Date(System.currentTimeMillis() + 3600 * 8 * 1000L))
+            .expiration(Date.from(Instant.now().plusSeconds(60*15)))
             .issuedAt(new Date())
-            .signWith(secretKey)
+            .signWith(key)
             .compact();
 
         return jws;
     }
 
-    public String createCodeToken(User user, LocalDateTime expiration){
-         SecretKey secretKey = getSecretKey();
+    public String createCodeToken(User user){
+         SecretKey key = getSecretKey(accessKey);
 
-         long expiresAtMillis = expiration
-            .atZone(ZoneId.systemDefault())
-            .toInstant()
-            .toEpochMilli();
-
+         Instant expiration = Instant.now().plusSeconds(60*10);
 
          String jws = Jwts.builder()
             .subject(user.getId().toString())
-            .claim("expiresAt", expiresAtMillis)
             .claim("email_verified", user.getEmailVerified())
+            .claim("tokenType", "PENDING")
 
             .issuer("Stackup")
-            .expiration(new Date(System.currentTimeMillis() + 1800 * 1000L))   
+            .expiration(Date.from(expiration))   
             .issuedAt(new Date())
-            .signWith(secretKey)
+            .signWith(key)
             .compact();
 
         return jws;
     }
 
     // Read Token Clains
-    public Claims readTokenClaims(String token){
-        SecretKey secretKey = getSecretKey();
+    public Claims readTokenClaims(String token, String keyName){
+        SecretKey key = getSecretKey(keyName);
        
         try {
             return Jwts.parser()
-            .verifyWith(secretKey)
+            .verifyWith(key)
             .build()
             .parseSignedClaims(token)
             .getPayload();
 
         } catch (Exception e) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Failed to read the token!");
+            throw new RuntimeException("Failed to read the token!");
         }
     }
 
-    public Claims validateToken(String token){
+    public Claims validateToken(String token, String keyName){
         if(token != null && !token.isBlank()){
-            Claims claims = readTokenClaims(token);
+            Claims claims = readTokenClaims(token, keyName);
 
             return claims.getExpiration().after(new Date()) ? claims : null;
         }
@@ -94,7 +91,7 @@ public class TokenService {
     }
 
     // Get Secret Key
-    public SecretKey getSecretKey(){
+    public SecretKey getSecretKey(String secret){
         return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
     }
 }

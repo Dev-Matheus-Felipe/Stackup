@@ -10,6 +10,7 @@ import com.stackup.backend.interfaces.TagCount;
 import com.stackup.backend.service.tag.TagSevice;
 import com.stackup.backend.service.tag.dto.TagCountDTO;
 
+import jakarta.validation.constraints.Min;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -30,7 +31,7 @@ public class TagController {
     }
 
     @GetMapping("/tops")
-    public ResponseEntity<ApiDataResponse<List<TagCount>>> getTopTags(@RequestParam(defaultValue = "0") Integer amount) {
+    public ResponseEntity<ApiDataResponse<List<TagCount>>> getTopTags(@RequestParam(defaultValue = "0") @Min(1) Integer amount) {
         ApiDataResponse<List<TagCount>> res = tagSevice.getTops(amount);
         return ResponseEntity.ok(res); 
     }

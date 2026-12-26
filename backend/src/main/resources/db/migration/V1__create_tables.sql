@@ -1,8 +1,8 @@
 CREATE TABLE users(
     id BIGSERIAL PRIMARY KEY,
-    username VARCHAR(10) NOT NULL UNIQUE,
-    email VARCHAR(20) NOT NULL UNIQUE,
-    password VARCHAR(20) NOT NULL
+    username VARCHAR(20) NOT NULL UNIQUE,
+    email VARCHAR(250) NOT NULL UNIQUE,
+    password VARCHAR(250) NOT NULL
     
 );
 

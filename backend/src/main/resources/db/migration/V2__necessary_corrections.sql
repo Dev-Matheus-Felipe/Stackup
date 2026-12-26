@@ -1,4 +1,4 @@
-ALTER TABLe posts
+ALTER TABLE posts
     DROP CONSTRAINT IF EXISTS posts_user_id_fkey,
     ADD COLUMN created_at DATE DEFAULT CURRENT_DATE,
     ADD COLUMN code VARCHAR(1000),
@@ -44,7 +44,10 @@ ALTER TABLE users
 
 CREATE TABLE tags(
     id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(30) NOT NULL UNIQUE
+    name VARCHAR(30) NOT NULL UNIQUE,
+    description VARCHAR(100) NOT NULL,
+    css_color VARCHAR(50) NOT NULL,
+    css_bg VARCHAR(50) NOT NULL
 );
 
 CREATE TABLE posts_tags(
@@ -63,6 +66,3 @@ CREATE TABLE post_favorites(
     PRIMARY KEY(post_id, user_id)
 );
 
--------------------------------------------------------- 
-
-CREATE INDEX idx_post_tags_tag_id ON posts_tags(tag_id);

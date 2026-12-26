@@ -1,66 +1,50 @@
 package com.stackup.backend.config;
 
-import java.io.IOException;
+import java.time.Duration;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
-import com.stackup.backend.entity.CustomUserDetails;
-import com.stackup.backend.service.rateLimit.RateLimitService;
+import io.github.bucket4j.distributed.ExpirationAfterWriteStrategy;
+import io.github.bucket4j.distributed.proxy.ProxyManager;
+import io.github.bucket4j.redis.lettuce.Bucket4jLettuce;
+import io.lettuce.core.RedisClient;
+import io.lettuce.core.RedisURI;
+import io.lettuce.core.api.StatefulRedisConnection;
+import io.lettuce.core.codec.ByteArrayCodec;
+import io.lettuce.core.codec.RedisCodec;
+import io.lettuce.core.codec.StringCodec;
 
-import io.github.bucket4j.Bucket;
-import io.github.bucket4j.ConsumptionProbe;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+@Configuration
+public class RateLimitConfig {
 
-public class RateLimitConfig extends OncePerRequestFilter {
+    @Bean(destroyMethod = "shutdown")
+    public RedisClient redisClient(
+        @Value("${spring.data.redis.host}") String host,
+        @Value("${spring.data.redis.port}") int port,
+        @Value("${spring.data.redis.password:}") String password
+    ) {
+        RedisURI.Builder builder = RedisURI.builder()
+            .withHost(host)
+            .withPort(port);
 
-    private final RateLimitService rateLimitService;
-
-    public RateLimitConfig(RateLimitService rateLimitService){
-        this.rateLimitService = rateLimitService;
-    }
-
-    @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-            throws ServletException, IOException {
-        
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Bucket bucket;
-
-        if(
-            authentication != null  && 
-            authentication.isAuthenticated() && 
-            authentication.getPrincipal() instanceof CustomUserDetails userDetails
-        ){
-            bucket = rateLimitService.resolveUserBucket(String.valueOf(userDetails.getId()));
-        
-        } else bucket = rateLimitService.resolveIpBucket(getClientIp(request));
-
-        ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
-
-        if(probe.isConsumed()){
-            filterChain.doFilter(request, response);
-        
-        } else {
-            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
-            response.setContentType("application/json");
-            response.getWriter().write("{\"message\": \"Too many requests!\"}");
-        }
-    }
-
-    private String getClientIp(HttpServletRequest request){
-        String forwarded = request.getHeader("X-Forwarded-For");
-
-        if(forwarded != null && !forwarded.isBlank()){
-            return forwarded.split(",")[0];
+        if (password != null && !password.isBlank()) {
+            builder.withPassword(password.toCharArray());
         }
 
-        return request.getRemoteAddr();
+        return RedisClient.create(builder.build());
     }
 
+    @Bean(destroyMethod = "close")
+    StatefulRedisConnection<String, byte[]> connection(RedisClient redisClient){
+        return redisClient.connect(RedisCodec.of(StringCodec.UTF8, ByteArrayCodec.INSTANCE));
+    }
+
+    @Bean
+    ProxyManager<String> proxyManager(StatefulRedisConnection<String, byte[]> connection){
+        return Bucket4jLettuce.casBasedBuilder(connection)
+            .expirationAfterWrite(ExpirationAfterWriteStrategy.basedOnTimeForRefillingBucketUpToMax(Duration.ofSeconds(10)))
+            .build();   
+    }
 }

@@ -13,6 +13,8 @@ import com.stackup.backend.service.comment.dto.CommentDTO;
 import com.stackup.backend.service.comment.dto.NewCommentDTO;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 
 import java.util.List;
 
@@ -38,9 +40,9 @@ public class CommentController {
     @GetMapping("/posts/{postId}")
     public ResponseEntity<ApiDataResponse<List<CommentDTO>>> getPostComments(
         @AuthenticationPrincipal CustomUserDetails authenticationPrincipal,
-        @PathVariable("postId") Long id, 
-        @RequestParam Integer offset, 
-        @RequestParam Integer amount
+        @RequestParam(defaultValue = "0") @Min(0) Integer offset, 
+        @RequestParam(defaultValue = "5") @Min(1) @Max(10) Integer amount,
+        @PathVariable("postId") Long id
     ) {
         ApiDataResponse<List<CommentDTO>> res = commentService.getPostComments(offset, amount, id, authenticationPrincipal.getId());
         return ResponseEntity.ok(res);

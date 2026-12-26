@@ -1,18 +1,19 @@
 package com.stackup.backend.exception;
 
-import org.springframework.http.HttpStatus;
+import java.time.LocalDateTime;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor
 public class ApiException extends RuntimeException {
 
-    private final HttpStatus status;
-
-    public ApiException(HttpStatus status, String message) {
-        super(message);
-        this.status = status;
-    }
-
-    public HttpStatus getStatus() {
-        return status;
-    }
-
+    private LocalDateTime timestamp;
+    private int statusCode;
+    private String error;
+    private String message;
+    private String path;
 }

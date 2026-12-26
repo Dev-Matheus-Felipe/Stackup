@@ -13,6 +13,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import com.stackup.backend.config.filter.AuthenticationFilter;
+import com.stackup.backend.config.filter.RateLimitFilter;
 import com.stackup.backend.service.oauth.CustomOauthService;
 import com.stackup.backend.service.rateLimit.RateLimitService;
 import com.stackup.backend.utils.oauth.OauthFailureHandler;
@@ -25,13 +27,13 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class SecurityConfig {
 
-    private final JwtAuthenticator jwtAuthenticator;
+    private final AuthenticationFilter jwtAuthenticator;
     private final CustomOauthService customOauthService;
     private final OauthSuccessHandler oauthSuccessHandler;
     private final OauthFailureHandler oauthFailureHandler;
 
     public SecurityConfig(
-        JwtAuthenticator jwtAuthenticator, 
+        AuthenticationFilter jwtAuthenticator, 
         CustomOauthService customOauthService, 
         OauthSuccessHandler OauthSuccessHandler,
         OauthFailureHandler oauthFailureHandler
@@ -70,7 +72,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
     
             .addFilterBefore(jwtAuthenticator, UsernamePasswordAuthenticationFilter.class)
-            .addFilterAfter(new RateLimitConfig(rateLimitService), JwtAuthenticator.class)
+            .addFilterAfter(new RateLimitFilter(rateLimitService), AuthenticationFilter.class)
 
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/error").permitAll()

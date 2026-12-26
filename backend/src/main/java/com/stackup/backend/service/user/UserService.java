@@ -3,11 +3,10 @@ package com.stackup.backend.service.user;
 import java.util.List;
 
 import org.springframework.data.domain.PageRequest;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.stackup.backend.dto.api.ApiDataResponse;
-import com.stackup.backend.exception.ApiException;
+import com.stackup.backend.exception.ResourceNotFoundException;
 import com.stackup.backend.repository.CommentRepository;
 import com.stackup.backend.repository.PostRepository;
 import com.stackup.backend.repository.UserRepository;
@@ -42,8 +41,9 @@ public class UserService {
     }
 
     public ApiDataResponse<UserMainProfileDTO> getProfileData(Long id){
-        UserDTO user = UserDTO.from(userRepository
-            .findById(id).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "user not found!")));
+        UserDTO user = UserDTO.from(userRepository.findById(id).orElseThrow(() ->  
+            new ResourceNotFoundException("User not found.")
+        ));
 
 
         List<ProfilePostDTO> topPosts = postRepository

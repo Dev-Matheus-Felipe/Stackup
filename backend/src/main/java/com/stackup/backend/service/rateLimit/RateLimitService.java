@@ -4,35 +4,31 @@ import java.time.Duration;
 
 import org.springframework.stereotype.Service;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
+import io.github.bucket4j.BucketConfiguration;
+import io.github.bucket4j.distributed.proxy.ProxyManager;
 
 @Service
 public class RateLimitService {
 
-    private final Cache<String, Bucket> cache = Caffeine.newBuilder()
-        .expireAfterAccess(Duration.ofHours(1))
-        .maximumSize(10_000)
+    private final ProxyManager<String> proxyManager;
+
+    private final BucketConfiguration config = BucketConfiguration.builder()
+        .addLimit(Bandwidth.builder()
+                .capacity(12)
+                .refillGreedy(12, Duration.ofMinutes(1))
+                .build())
         .build();
 
-    
-        public Bucket resolveUserBucket(String userId){
-            return cache.get("user-" + userId, k -> createBucket(20, Duration.ofMinutes(1)));
-        }
+    public RateLimitService(ProxyManager<String> proxyManager) {
+        this.proxyManager = proxyManager;
+    }
 
-        public Bucket resolveIpBucket(String userId){
-            return cache.get("ip-" + userId, k -> createBucket(10, Duration.ofMinutes(1)));
-        }
-
-        public Bucket createBucket(Integer capacity, Duration duration){
-            Bandwidth limit = Bandwidth.builder()
-                .capacity(capacity)
-                .refillGreedy(capacity, duration)
-                .build();
-
-            return Bucket.builder().addLimit(limit).build();
-        }
+    public boolean allow(String clienteId) {
+        Bucket bucket = proxyManager.builder()
+                .build("rate-limit:" + clienteId, () -> config);
+        return bucket.tryConsume(1);
+    }
 }

@@ -35,15 +35,17 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             size(p.comments),
             p.likesCount,
 
-            CASE WHEN EXISTS (
-                SELECT 1 FROM p.likedBy u WHERE u.id = :userId
-            ) THEN true ELSE false END
+            false
         ) 
             
         FROM Post p 
         JOIN p.author a 
     """)
-    Slice<PostOverviewDTO> findByOrder(@Param("userId") Long userId, Pageable pageable);
+    Slice<PostOverviewDTO> findByOrder(Pageable pageable);
+
+    
+    @Query(value = "SELECT post_id FROM posts_likes WHERE user_id = :userId AND post_id IN (:ids)", nativeQuery = true)
+    Set<Long> findLikedPostIds(@Param("userId") Long userId, @Param("ids") List<Long> ids);
 
 
     // Get post and the author by its id

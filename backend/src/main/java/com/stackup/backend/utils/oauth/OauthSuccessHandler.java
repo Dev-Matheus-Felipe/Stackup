@@ -10,7 +10,7 @@ import org.springframework.security.web.authentication.SimpleUrlAuthenticationSu
 import org.springframework.stereotype.Component;
 
 import com.stackup.backend.entity.CustomUserDetails;
-import com.stackup.backend.service.TokenService;
+import com.stackup.backend.service.token.TokenService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -32,7 +32,7 @@ public class OauthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
     ) throws IOException {        
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
 
-        String token = tokenService.createStackupToken(userDetails.getUser());
+        String token = tokenService.createAcessToken(userDetails.getUser());
 
         ResponseCookie cookie = ResponseCookie.from("stackup_token", token)
                 .httpOnly(true)

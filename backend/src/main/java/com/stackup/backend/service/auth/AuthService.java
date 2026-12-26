@@ -1,142 +1,209 @@
 package com.stackup.backend.service.auth;
 
-import java.time.LocalDateTime;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.util.HexFormat;
 import java.util.UUID;
 
-import org.springframework.http.HttpStatus;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.stackup.backend.entity.RefreshToken;
 import com.stackup.backend.entity.User;
-import com.stackup.backend.entity.UserVerification;
 import com.stackup.backend.enums.TokenType;
-import com.stackup.backend.exception.ApiException;
+import com.stackup.backend.exception.DuplicateResourceException;
+import com.stackup.backend.exception.ResourceNotFoundException;
+import com.stackup.backend.exception.UnauthorizedResourceException;
+import com.stackup.backend.repository.RefreshTokenRepository;
 import com.stackup.backend.repository.UserRepository;
-import com.stackup.backend.repository.UserVerificationRepository;
-import com.stackup.backend.service.TokenService;
 import com.stackup.backend.service.auth.dto.ApiLoginResponse;
 import com.stackup.backend.service.auth.dto.LoginDTO;
 import com.stackup.backend.service.auth.dto.RegisterDTO;
 import com.stackup.backend.service.mail.MailService;
+import com.stackup.backend.service.token.TokenService;
 
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 
-@Service 
 @Slf4j
+@Service 
 public class AuthService  {
 
-    private final UserVerificationRepository userVerificationRepository;
     private final UserRepository userRepository;
     
     private final PasswordEncoder passwordEncoder;
+
+    private final RefreshTokenRepository refreshTokenRepository;
     private final TokenService tokenService;
     
     private final MailService mailService;
+    private final StringRedisTemplate redis;
 
     public AuthService(
         UserRepository userRepository, 
         PasswordEncoder passwordEncoder, 
+
+        RefreshTokenRepository refreshTokenRepository,
+
         TokenService tokenService,
-        MailService mailService, 
-        UserVerificationRepository userVerificationRepository
+        MailService mailService, StringRedisTemplate redis
     ){
-        this.userVerificationRepository = userVerificationRepository;
         this.userRepository = userRepository;
 
         this.passwordEncoder = passwordEncoder;
+
+        this.refreshTokenRepository = refreshTokenRepository;
         this.tokenService = tokenService;
         
         this.mailService = mailService;
+        this.redis = redis;
     }
 
+    public String hashToken(String token) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(token.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-256 not available");
+        }
+    }
+
+    @Transactional
     public ApiLoginResponse RegisterUser(RegisterDTO user){
         User userDB = userRepository.findByEmail(user.email()).orElse(null);
-
-        // an user with this email
+        log.info("VERIFYING...");
+        
+        // already exists an user with this email
         if(userDB != null){
+            log.info("CONFLICT -> USER ALREADY EXISTS.");
+            
+            // is a valid user or already have a pending registration ?
             if(Boolean.TRUE.equals(userDB.getEmailVerified())){
-                log.warn("USER ALREADY EXISTS AND HAS NO EMAIL VERIFIED");
-                throw new ApiException(HttpStatus.CONFLICT, "Email is already registered!");
+                throw new DuplicateResourceException("Email is already registered.");
             }
 
-            UserVerification userVerification = userVerificationRepository.findByUserId(userDB.getId()).orElseThrow(() -> {
-                throw new ApiException(HttpStatus.NOT_FOUND, "User not found!");
-            });
-
-            // code not expired
-            if(userVerification.getExpiresAt().isAfter(LocalDateTime.now()) && userVerification.getAttempts() > 0){
-                log.warn("USER ALREADY EXISTS AND HAS EMAIL VERIFIED ");
-                throw new ApiException(HttpStatus.CONFLICT, "You already have a pending registration!");
+            if(redis.hasKey("code_verification:" + userDB.getId())){
+                throw new DuplicateResourceException("You already have a pending registration.");
             } 
             
-            // send another code
-            String token = mailService.sendCode(userDB);
-            return new ApiLoginResponse("New code sent.", token, TokenType.PENDING);
+            log.info("INICIATING ANOTHER CODE FLOW...");
+            String acess_token = mailService.sendCode(userDB);
+
+            log.info("CODE SENT.");
+            return new ApiLoginResponse("New code sent.", acess_token, TokenType.PENDING);
         }
-
-        log.debug("CREATING USER...");
+        
+        log.info("VERIFIED SUCESSFULLY.");
         String encryptedPassword = passwordEncoder.encode(user.password());
-
-        //creating a initial nickname for the user
-
+        
+        //creating an initial nickname for the user
+        
         String base = user.name().split("\\s+")[0];
         String username = base.substring(0, Math.min(9, base.length())) + "-" + UUID.randomUUID().toString().substring(0, 10);
-
+        
         User newUser = userRepository.save( new User(user.name(), username, user.email(), encryptedPassword));
         
-        log.debug("SENDING CODE...");
-        String token = mailService.sendCode(newUser);
-
-        return new ApiLoginResponse("Code sent.", token, TokenType.PENDING);
-    }
-
-    // ------------------------------------------------------------------------------------------------- //
-
-    public ApiLoginResponse VerifyUserCode(String code, Long userId){
-        return mailService.ValidCode(code, userId);
-    }
-
-    // ------------------------------------------------------------------------------------------------- //
-
-    public String getNewCode(User user){
-        log.debug("VERIFYING");
-        if(Boolean.TRUE.equals(user.getEmailVerified())){
-            throw new ApiException(HttpStatus.CONFLICT, "Email is already registered!");
-        }
+        log.info("INICIATING CODE FLOW...");
+        String acess_token = mailService.sendCode(newUser);
         
-        log.debug("SENDING ANOTHER CODE");
-        return mailService.sendCode(user);
+        
+        log.info("CODE SENT.");
+        return new ApiLoginResponse("Code sent.", acess_token, TokenType.PENDING);
     }
+        
+        
+    @Transactional
+    public ApiLoginResponse VerifyUserCode(String code, Long userId){
+        User user = userRepository.findById(userId).orElseThrow(() -> {
+            throw new ResourceNotFoundException("User not found.");
+        });
+        
+        ApiLoginResponse res = mailService.ValidCode(code, user);
+    
 
-    // ------------------------------------------------------------------------------------------------- //
+        String tokenHash = UUID.randomUUID().toString();
+        tokenHash = hashToken(tokenHash);
 
+        refreshTokenRepository.save(new RefreshToken (
+            tokenHash,
+            user,
+            Instant.now().plusSeconds(60L*60*24)
+        ));
+
+        ResponseCookie cookie = ResponseCookie.from("refresh_token", tokenHash)
+            .sameSite("Lax")
+            .maxAge(60L*60*24)
+            .httpOnly(true)
+            .secure(false)
+            .build();
+
+        return ApiLoginResponse.from(res, cookie.toString());
+    }
+        
+    public ApiLoginResponse getNewCode(User user){
+        if(Boolean.TRUE.equals(user.getEmailVerified())){
+            throw new DuplicateResourceException("Email is already registered.");
+        }
+
+        log.info("INICIATING ANOTHER CODE FLOW...");
+        String acess_token = mailService.sendCode(user);
+    
+        log.info("CODE SENT.");
+        return new ApiLoginResponse("New code sent.", acess_token, TokenType.PENDING);
+    }
+        
+    @Transactional
     public ApiLoginResponse LoginUser(LoginDTO user){
         User userDB = userRepository.findByEmail(user.email()).orElse(null);
-        String token =  "";
-
+        
         if(userDB == null || !passwordEncoder.matches(user.password(), userDB.getPassword())){
-            log.warn("INVALID CREDENTIALS");
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid Credentials");
+            throw new UnauthorizedResourceException("Invalid email or password.");
         }
 
         // email not verified then generates a new code and returns to the frontend
-        if(Boolean.FALSE.equals(userDB.getEmailVerified())){
-            UserVerification userVerification = userVerificationRepository.findById(userDB.getId()).orElse(null);
+        if(Boolean.FALSE.equals(userDB.getEmailVerified())){            
+            if(Boolean.TRUE.equals(redis.hasKey("code_verification:"+ userDB.getId()))){
+                throw new DuplicateResourceException("You already have a pending code.");
+            }
 
-            Boolean shouldGenerateCode = 
-                (userVerification == null || userVerification.getExpiresAt().isBefore(LocalDateTime.now())) || userVerification.getAttempts() <= 0;
- 
-            token = shouldGenerateCode 
-                ? mailService.sendCode(userDB)
-                : tokenService.createCodeToken(userDB, userVerification.getExpiresAt());
-
-            log.debug("SENDING CODE...");
-            return new ApiLoginResponse("Email not verified!", token, TokenType.PENDING);
+            String acess_token = mailService.sendCode(userDB);
+            return new ApiLoginResponse("Email not verified.", acess_token, TokenType.PENDING);
         }
 
-        log.debug("LOOGED IN");
-        token = tokenService.createStackupToken(userDB);
 
-        return new ApiLoginResponse("Logged sucessfully.", token, TokenType.ACCESS);
+        Long expiration = user.rememberMe() ? 60L*60*24*7 : 60L*60*24;
+
+        String tokenHash = UUID.randomUUID().toString();
+        tokenHash = hashToken(tokenHash);
+
+        refreshTokenRepository.save(new RefreshToken (
+            tokenHash,
+            userDB,
+            Instant.now().plusSeconds(expiration)
+        ));
+
+        ResponseCookie cookie = ResponseCookie.from("refresh_token", tokenHash)
+            .sameSite("Lax")
+            .maxAge(expiration)
+            .httpOnly(true)
+            .secure(false)
+            .build();
+
+
+        String acess_token = tokenService.createAcessToken(userDB);
+
+        return new ApiLoginResponse("Logged sucessfully.", acess_token, TokenType.ACCESS, cookie.toString());
+    }
+
+
+
+    public String getAnotherAcesstoken(){
+        return "";
     }
 }

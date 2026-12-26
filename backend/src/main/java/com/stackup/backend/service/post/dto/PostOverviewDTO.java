@@ -25,4 +25,11 @@ public record PostOverviewDTO(
             commentsCount, likes, iLiked
         );
     }
+
+    public PostOverviewDTO withLike(boolean isLiked) {
+        return new PostOverviewDTO(
+            id, title, body, createdAt, author, tags,
+            commentsCount, likes, isLiked
+        );
+    }
 }
