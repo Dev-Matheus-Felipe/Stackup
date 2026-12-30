@@ -1,12 +1,14 @@
 "use client"
 
+import { differenceInSeconds, fromUnixTime } from "date-fns";
 import { useEffect, useState } from "react";
 
 function getRemainingTime(exp: number) {
-  const restante = Math.max(0, Math.floor((exp - Date.now()) / 1000));
+  const expirationTime = fromUnixTime(exp);
+  const restante = Math.max(0, differenceInSeconds(expirationTime, new Date()));
 
-  const minutes = String(Math.floor(restante / 60)).padStart(2,"0");;
-  const seconds = String(restante % 60).padStart(2,"0");
+  const minutes = String(Math.floor(restante / 60)).padStart(2, "0");;
+  const seconds = String(restante % 60).padStart(2, "0");
 
   return {
     minutes,

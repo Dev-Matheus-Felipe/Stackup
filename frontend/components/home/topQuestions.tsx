@@ -6,7 +6,7 @@ import Link from "next/link";
 export default async function HomeTopQuestions(){
   const posts = await getData<ApiDataResponse<PostOverview[]>>({
     cache: {tag: "topPosts", time: "hours"},
-    endpoint: "/posts/some?amount=3&offset=0&tops=true", 
+    endpoint: "/posts?amount=3&offset=0&tops=true", 
   });
 
   return (

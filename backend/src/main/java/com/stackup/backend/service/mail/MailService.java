@@ -23,6 +23,7 @@ import com.stackup.backend.entity.User;
 import com.stackup.backend.enums.TokenType;
 import com.stackup.backend.exception.ApiException;
 import com.stackup.backend.exception.TooManyRequestsException;
+import com.stackup.backend.exception.UnauthorizedResourceException;
 import com.stackup.backend.service.auth.dto.ApiLoginResponse;
 import com.stackup.backend.service.mail.dto.UserMailInfo;
 import com.stackup.backend.service.token.TokenService;
@@ -164,16 +165,21 @@ public class MailService {
 		}
 		
 		if(hasCode == null){
-			throw new RuntimeException("Code expired! try generating another one.");
+			throw new UnauthorizedResourceException("Code expired! try generating another one.");
 
 		}
 		
-		if(!passwordEncoder.matches(code, hasCode)){
-			redis.opsForValue().increment(codeKey(userId));
-			throw new RuntimeException("Invalid Code.");
+		if (!passwordEncoder.matches(code, hasCode)) {
+			Long currentAttempts = redis.opsForValue().increment(attemptsKey(userId));
+
+			if (currentAttempts != null && currentAttempts == 1) {
+				redis.expire(attemptsKey(userId), Duration.ofMinutes(5));
+			}
+
+			throw new UnauthorizedResourceException("Invalid Code.");
 		}
 
-		String acess_token = tokenService.createAcessToken(user);
+		String access_token = tokenService.createAcessToken(user);
 
 		user.setEmailVerified(true);
 
@@ -185,6 +191,6 @@ public class MailService {
 
 		log.info("CODE VALIDATED");
 
-		return new ApiLoginResponse("Logged sucessfully.", acess_token, TokenType.ACCESS);
+		return new ApiLoginResponse("Logged sucessfully.", access_token, TokenType.ACCESS);
 	}
 }

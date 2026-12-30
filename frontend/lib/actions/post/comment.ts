@@ -1,33 +1,42 @@
 "use server"
 
-import { updateTag } from "next/cache";
-import apiFetch from "../../apiFetch";
-import { getCookie } from "../../token";
-import { ApiResponse } from "@/types/api";
 import { CommentSchema, CommentSchemaType } from "../../zod/commentSchema";
-import { jwtDecode } from "jwt-decode";
+import apiFetch, { ApiError, HANDLED_STATUS } from "../../apiFetch";
+import { ApiResponse } from "@/types/api";
+import { getCookie } from "../../token";
 import { MyToken } from "@/types/token";
+import { jwtDecode } from "jwt-decode";
+import { updateTag } from "next/cache";
 
 export async function newCommentAction({data, postId} : {data: CommentSchemaType, postId: number}): Promise<ApiResponse> {
-    const validData = CommentSchema.safeParse(data);
+  const validData = CommentSchema.safeParse(data);
 
-    if(validData.error){
-        return {status: 400, ok: false, message: validData.error.message};
-    }
+  if(validData.error){
+    return { ok: false, message: validData.error.message };
+  }
 
-    const token = await getCookie({cookie_name: "stackup_token"});
+  const token = await getCookie({cookie_name: "stackup_token"});
 
-    const options: RequestInit = {
-        method: "POST",
-        body: JSON.stringify(validData.data)
-    }
+  const options: RequestInit = {
+    method: "POST",
+    body: JSON.stringify(validData.data)
+  }
 
+  try {
     const res = await apiFetch<ApiResponse>({endpoint: `/comments/posts/${postId}`, options, token});
-    
-    if(res.ok && token){
-        const data = jwtDecode<MyToken>(token);
-        updateTag(`user-${data.sub}`);
+
+    if(token){
+      const data = jwtDecode<MyToken>(token);
+      updateTag(`user-${data.sub}`);
     }
 
     return res;
+
+  } catch (error) {
+    if (error instanceof ApiError && HANDLED_STATUS.includes(error.statusCode)) {
+      return { ok: false, message: error.message };
+    }
+    
+    throw error;
+  }
 }

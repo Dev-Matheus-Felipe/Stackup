@@ -36,7 +36,6 @@ export async function setCookie({
 
 export async function getTokenData({cookie_name} : {cookie_name: string}): Promise<MyToken> {
 	const cookie = await getCookie({cookie_name});
-
 	if(cookie == null) redirect("/auth");
 	  
 	return jwtDecode(cookie);

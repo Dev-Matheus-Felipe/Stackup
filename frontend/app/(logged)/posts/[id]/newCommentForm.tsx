@@ -24,6 +24,7 @@ export default function NewCommentForm({postId} : {postId: string}){
   async function handleNewComment(data: CommentSchemaType){
     const res = await newCommentAction({data, postId: parseInt(postId)});
     console.log(res);
+    
     if(res.ok){
       resetField("body");
 

@@ -1,7 +1,22 @@
 "server-only";
 
+import { ApiErrorType } from "@/types/api";
+
 const API_URL = process.env.API_URL;
 const API_PORT = process.env.API_PORT;
+
+export const HANDLED_STATUS = [409, 401, 429];
+
+export class ApiError extends Error {
+  ok: boolean;
+  statusCode: number;
+  
+  constructor(body: ApiErrorType){
+    super(body.message);
+    this.statusCode = body.statusCode;
+    this.ok = false;
+  }
+}
 
 export default async function apiFetch<T>({
   endpoint,
@@ -27,12 +42,11 @@ export default async function apiFetch<T>({
     headers, 
   });
 
-  try {
-    const res =  await apiRes.json() as T; 
-    return { status: apiRes.status, ...res };
+  const res =  await apiRes.json().catch(() => null); 
 
-  } catch (error) {
-    console.error("apiFetch error:", error)
-    throw new Error("ERROR");
-  }
+  if(!apiRes.ok){
+    throw new ApiError(res as ApiErrorType);
+  } 
+
+  return res as T;
 }

@@ -3,7 +3,7 @@ import { getTokenData } from "@/lib/token";
 import { LibraryBig } from "lucide-react";
 import { Suspense } from "react";
 import CodeVerificationContent from "./privateContent";
-import { redirect } from "next/navigation";
+import { redirect } from "next/dist/server/api-utils";
 
 export default function AuthCodeVerification(){
 
@@ -39,11 +39,11 @@ export default function AuthCodeVerification(){
 async function PrivateContent(){
   const code_verification = await getTokenData({cookie_name: "stackup_code_verification"});
 
-  if(!code_verification?.expiresAt){
-    redirect("/");
+  if(!code_verification.codeExp){
+    throw new Error("Somethong went wrong!");
   }
 
   return (
-     <CodeVerificationContent exp={code_verification.expiresAt}  />
+    <CodeVerificationContent exp={code_verification.codeExp}  />
   );
 }

@@ -1,18 +1,17 @@
 "use server"
 
-import { ApiAuthResponse } from "@/types/api";
-import apiFetch from "../apiFetch";
 import { CodeVerificationSchema, CodeVerificationSchemaType } from "../zod/codeVerificationSchema";
+import apiFetch, { ApiError, HANDLED_STATUS } from "../apiFetch";
+import { ApiAuthResponse, ApiResponse } from "@/types/api";
 import { getCookie, setCookie } from "../token";
-import { TokenType } from "@/types/token";
 
 export async function CodeVerificationAction({data} : {data: CodeVerificationSchemaType})
-  : Promise<{status: number, ok: boolean, message: string, tokenType: TokenType | null}> {
+  : Promise<Omit<ApiAuthResponse, 'access_token'>> {
 
   const validBody = CodeVerificationSchema.safeParse(data);
   
   if(validBody.error){
-    return {status: 401, ok: false, message: "Invalid code!", tokenType: null};
+    return {ok: false, message: "Invalid code!", tokenType: null};
   }
 
   const options = {
@@ -22,41 +21,50 @@ export async function CodeVerificationAction({data} : {data: CodeVerificationSch
 
   const token = await getCookie({cookie_name: "stackup_code_verification"});
 
-  const res = await apiFetch<ApiAuthResponse>({endpoint: "/auth/code-verification", options, token});
+  try {
+    const apiRes = await apiFetch<ApiAuthResponse>({endpoint: "/auth/code-verification", options, token});
 
-  if(res.ok && res.token){
     await setCookie({
-      name: res.tokenType == "ACCESS" ? "stackup_token" : "stackup_code_verification", 
-      token: res.token, 
-      duration: res.tokenType == "ACCESS" ? 3600 * 8 : 60 * 5, 
+      name: apiRes.tokenType == "ACCESS" ? "stackup_token" : "stackup_code_verification", 
+      duration: apiRes.tokenType == "ACCESS" ? 3600 * 8 : 60 * 5, 
+      token: apiRes.access_token, 
     });
-  }
 
-  const {status, message, tokenType} = res;
-  
-  return {
-    ok: res.status == 200,
-    status,
-    message,
-    tokenType,
-  };
+    if(apiRes.refreshToken){
+      await setCookie({ name: "stackup_refresh_token", token: apiRes.refreshToken, duration: 3600 * 24  });
+    }
+
+    const { access_token, refreshToken, ...res } = apiRes;
+    return res;
+
+  } catch (error) {
+    if(error instanceof ApiError && HANDLED_STATUS.includes(error.statusCode)){
+      return { ok: false, message: error.message, tokenType: null };
+    }
+
+    throw error;
+  }
 }
 
 
-export async function SendNewCode(): Promise<{ok: boolean, status: number, message: string}>{
+export async function SendNewCode(): Promise<ApiResponse>{
   const token = await getCookie({cookie_name: "stackup_code_verification"});
 
-  const res = await apiFetch<ApiAuthResponse>({endpoint: "/auth/new-code", options: {method: "POST"}, token});
+  try {
+    const apiRes = await apiFetch<ApiAuthResponse>({endpoint: "/auth/new-code", options: {method: "POST"}, token});
   
-  if(res.ok && res.token){
-    await setCookie({name: "stackup_code_verification", token: res.token, duration: 60 * 5});
-  }
+    if(apiRes.ok && apiRes.access_token){
+      await setCookie({name: "stackup_code_verification", token: apiRes.access_token, duration: 60 * 5});
+    }
 
-  const {status, message} = res;
+    const { access_token, tokenType, ...res } = apiRes;
+    return res;
 
-  return {
-    ok: res.status == 200,
-    status,
-    message
+  } catch (error) {
+    if(error instanceof ApiError && HANDLED_STATUS.includes(error.statusCode)){
+      return { ok: false, message: error.message };
+    }
+
+    throw error;
   }
 }

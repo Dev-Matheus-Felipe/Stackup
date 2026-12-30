@@ -1,15 +1,12 @@
 package com.stackup.backend.service.auth.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.stackup.backend.enums.TokenType;
 
 public record ApiLoginResponse(
     boolean ok, 
     String message, 
-    String acess_token,
+    String access_token,
     TokenType tokenType,
-
-    @JsonIgnore
     String refreshToken
 ) {
 
@@ -25,7 +22,7 @@ public record ApiLoginResponse(
         return new ApiLoginResponse(
             true, 
             apiLoginResponse.message(), 
-            apiLoginResponse.acess_token(), 
+            apiLoginResponse.access_token(), 
             apiLoginResponse.tokenType(), 
             refresh_token
         );

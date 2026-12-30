@@ -2,6 +2,7 @@ CREATE TABLE refresh_tokens(
     id BIGSERIAL PRIMARY KEY,
     token_hash VARCHAR(250) NOT NULL UNIQUE,
     expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP NOT NULL,
     user_id BIGINT REFERENCES users(id) NOT NULL
 );
 

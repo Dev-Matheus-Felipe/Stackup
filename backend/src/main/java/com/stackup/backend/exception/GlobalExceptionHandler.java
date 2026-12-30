@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
-import com.stackup.backend.dto.api.ApiGeneralResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
@@ -32,8 +31,17 @@ public class GlobalExceptionHandler {
     
 
     @ExceptionHandler(HandlerMethodValidationException.class)
-    public ResponseEntity<ApiGeneralResponse> handleValidation( HandlerMethodValidationException ex){
-        return ResponseEntity.badRequest().body(new ApiGeneralResponse(false, "Invalid query parameters"));
+    public ResponseEntity<ApiException> handleValidation( HandlerMethodValidationException ex, HttpServletRequest request){
+        ApiException exception = new ApiException(LocalDateTime.now(), 
+            HttpStatus.BAD_REQUEST.value(),
+            HttpStatus.BAD_REQUEST.getReasonPhrase(),
+            "Invalid query parameters",
+            request.getRequestURI()
+        );
+
+        return ResponseEntity
+            .status(HttpStatus.BAD_REQUEST)
+            .body(exception);
     }
 
 

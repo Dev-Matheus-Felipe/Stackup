@@ -8,7 +8,6 @@ import java.util.HexFormat;
 import java.util.UUID;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -93,10 +92,10 @@ public class AuthService  {
             } 
             
             log.info("INICIATING ANOTHER CODE FLOW...");
-            String acess_token = mailService.sendCode(userDB);
+            String access_token = mailService.sendCode(userDB);
 
             log.info("CODE SENT.");
-            return new ApiLoginResponse("New code sent.", acess_token, TokenType.PENDING);
+            return new ApiLoginResponse("New code sent.", access_token, TokenType.PENDING);
         }
         
         log.info("VERIFIED SUCESSFULLY.");
@@ -110,11 +109,11 @@ public class AuthService  {
         User newUser = userRepository.save( new User(user.name(), username, user.email(), encryptedPassword));
         
         log.info("INICIATING CODE FLOW...");
-        String acess_token = mailService.sendCode(newUser);
+        String access_token = mailService.sendCode(newUser);
         
         
         log.info("CODE SENT.");
-        return new ApiLoginResponse("Code sent.", acess_token, TokenType.PENDING);
+        return new ApiLoginResponse("Code sent.", access_token, TokenType.PENDING);
     }
         
         
@@ -126,7 +125,6 @@ public class AuthService  {
         
         ApiLoginResponse res = mailService.ValidCode(code, user);
     
-
         String tokenHash = UUID.randomUUID().toString();
         tokenHash = hashToken(tokenHash);
 
@@ -136,14 +134,7 @@ public class AuthService  {
             Instant.now().plusSeconds(60L*60*24)
         ));
 
-        ResponseCookie cookie = ResponseCookie.from("refresh_token", tokenHash)
-            .sameSite("Lax")
-            .maxAge(60L*60*24)
-            .httpOnly(true)
-            .secure(false)
-            .build();
-
-        return ApiLoginResponse.from(res, cookie.toString());
+        return ApiLoginResponse.from(res, tokenHash);
     }
         
     public ApiLoginResponse getNewCode(User user){
@@ -152,10 +143,10 @@ public class AuthService  {
         }
 
         log.info("INICIATING ANOTHER CODE FLOW...");
-        String acess_token = mailService.sendCode(user);
+        String access_token = mailService.sendCode(user);
     
         log.info("CODE SENT.");
-        return new ApiLoginResponse("New code sent.", acess_token, TokenType.PENDING);
+        return new ApiLoginResponse("New code sent.", access_token, TokenType.PENDING);
     }
         
     @Transactional
@@ -172,8 +163,8 @@ public class AuthService  {
                 throw new DuplicateResourceException("You already have a pending code.");
             }
 
-            String acess_token = mailService.sendCode(userDB);
-            return new ApiLoginResponse("Email not verified.", acess_token, TokenType.PENDING);
+            String access_token = mailService.sendCode(userDB);
+            return new ApiLoginResponse("Email not verified.", access_token, TokenType.PENDING);
         }
 
 
@@ -188,20 +179,11 @@ public class AuthService  {
             Instant.now().plusSeconds(expiration)
         ));
 
-        ResponseCookie cookie = ResponseCookie.from("refresh_token", tokenHash)
-            .sameSite("Lax")
-            .maxAge(expiration)
-            .httpOnly(true)
-            .secure(false)
-            .build();
 
+        String access_token = tokenService.createAcessToken(userDB);
 
-        String acess_token = tokenService.createAcessToken(userDB);
-
-        return new ApiLoginResponse("Logged sucessfully.", acess_token, TokenType.ACCESS, cookie.toString());
+        return new ApiLoginResponse("Logged sucessfully.", access_token, TokenType.ACCESS, tokenHash);
     }
-
-
 
     public String getAnotherAcesstoken(){
         return "";

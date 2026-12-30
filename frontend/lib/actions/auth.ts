@@ -1,10 +1,9 @@
 "use server"
 
 import { LoginSchema, LoginSchemaType, RegisterSchema, RegisterSchemaType } from "../zod/authSchemas";
-import apiFetch from "../apiFetch";
+import apiFetch, { ApiError, HANDLED_STATUS } from "../apiFetch";
+import { ApiAuthResponse } from "@/types/api";
 import { setCookie } from "../token";
-import { ApiAuthResponse, AuthErros } from "@/types/api";
-import { TokenType } from "@/types/token";
 
 export async function authAction({
   data,
@@ -14,12 +13,12 @@ export async function authAction({
   data: RegisterSchemaType | LoginSchemaType,
   type: "register" | "login",
 
-}): Promise<{status: number, ok: boolean, message: string, tokenType: TokenType | null, erros?: AuthErros}> {
+}): Promise<Omit<ApiAuthResponse, "access_token">> {
 
   const validBody = (type == "register" ? RegisterSchema : LoginSchema).safeParse(data);
 
   if(validBody.error) {
-    return {status: 401, ok: false, message: "Invalid credentials!", tokenType: null};
+    return { ok: false, message: "Invalid credentials.", tokenType: null };
   }
 
   const options = {
@@ -27,24 +26,23 @@ export async function authAction({
     body: JSON.stringify(validBody.data),
   };
 
-  const res = await apiFetch<ApiAuthResponse>({endpoint: `/auth/${type}`, options, token: null});
-
-
-  if(res.ok && res.token){
-    await setCookie({
-      name: res.tokenType == "ACCESS" ? "stackup_token" : "stackup_code_verification", 
-      token: res.token, 
-      duration: res.tokenType == "ACCESS" ? 3600 * 8 : 60 * 5, 
-    });
-  }
-
-  const {status, message, tokenType, erros} = res;
+  try {
+    const apiRes = await apiFetch<ApiAuthResponse>({endpoint: `/auth/${type}`, options, token: null});
   
-  return {
-    ok: res.status == 200,
-    status,
-    message,
-    tokenType,
-    erros
-  };
+    await setCookie({
+      name: apiRes.tokenType == "ACCESS" ? "stackup_token" : "stackup_code_verification", 
+      duration: apiRes.tokenType == "ACCESS" ? 3600 * 8 : 60 * 5, 
+      token: apiRes.access_token, 
+    });
+    
+    const { access_token, ...res } = apiRes;
+    return res;
+
+  } catch (error) {
+    if (error instanceof ApiError && HANDLED_STATUS.includes(error.statusCode)) {
+      return { ok: false, message: error.message, tokenType: null };
+    }
+    
+    throw error;
+  }
 }

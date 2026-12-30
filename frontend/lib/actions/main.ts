@@ -1,9 +1,10 @@
 "use server"
 
-import { cookies } from "next/headers";
-import apiFetch from "../apiFetch"
-import { getCookie } from "../token";
+import apiFetch, { ApiError } from "../apiFetch";
 import { cacheLife, cacheTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { getCookie } from "../token";
 
 type cacheTimeType = "days" | "hours" | "minutes" | "seconds" | "max";
 
@@ -38,17 +39,24 @@ export async function getData<T>({
 }): Promise<T> {
   const token = await getCookie({cookie_name: "stackup_token"});
 
-  if(cache){
-    return await getCached<T>({endpoint, cache, token});
-  }
-  
-  return await apiFetch<T>({endpoint, options: {method: "GET"}, token});
-}
+  try {
+    if(cache){
+      return await getCached<T>({endpoint, cache, token});
+    }
+    
+    return await apiFetch<T>({endpoint, options: {method: "GET"}, token});
 
+  } catch (error) {
+
+    if(error instanceof ApiError && error.statusCode == 401){
+      redirect("/auth");
+    }
+
+    throw error;
+  }
+}
 
 export async function logoutAction(){
   const req = await cookies();
   req.delete("stackup_token");
 }
-
-

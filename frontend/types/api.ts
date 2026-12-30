@@ -1,5 +1,11 @@
 import { TokenType } from "./token"
 
+export interface ApiErrorType {
+    ok: false,
+    statusCode: number,
+    message: string
+}
+
 export interface AuthErros {
     name?: string,
     password?: string,
@@ -8,8 +14,7 @@ export interface AuthErros {
 
 export interface ApiResponse {
     ok: boolean,
-    status: number,
-    message: string,
+    message: string
 }
 
 export interface ApiDataResponse<T> extends ApiResponse {
@@ -17,12 +22,16 @@ export interface ApiDataResponse<T> extends ApiResponse {
 }
 
 export interface ApiAuthResponse extends ApiResponse {
-    tokenType: TokenType,
-    token: string
-    erros?: AuthErros
+    tokenType: TokenType | null,
+    access_token: string,
+    refreshToken?: string
 }
 
 
 export interface ApiInfinityResponse<T> extends ApiDataResponse<T> {
-    hasNext: boolean,
+    hasNext: boolean
 }
+
+export type ActionDataResult<T> =
+  | (ApiDataResponse<T> & { ok: true })
+  | { ok: false; message: string };

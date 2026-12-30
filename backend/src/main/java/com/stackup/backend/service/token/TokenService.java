@@ -54,7 +54,7 @@ public class TokenService {
             .subject(user.getId().toString())
             .claim("email_verified", user.getEmailVerified())
             .claim("tokenType", "PENDING")
-
+            .claim("codeExp", Instant.now().plusSeconds(180).getEpochSecond())
             .issuer("Stackup")
             .expiration(Date.from(expiration))   
             .issuedAt(new Date())

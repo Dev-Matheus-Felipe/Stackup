@@ -4,9 +4,9 @@ import Link from "next/link";
 import ThemeButton from "../buttons/ThemeButton";
 import MobileNavbar from "./mobileNavbar";
 import { Plus } from "lucide-react";
-import HomeAvatarLoading from "../loadings/home/avatar";
 
 export default function AvatarContainer({avatar, userName} : {avatar: string, userName: string}){
+
   return (
     <>
       {/* DESKTOP */}

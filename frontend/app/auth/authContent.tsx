@@ -83,18 +83,9 @@ export default function AuthContent(){
       return;
     }
 
-    if(res.erros){
-      const errosList = Object.entries(res.erros) as ["password" | "name" | "email", string][];
-
-      for (const [name, message] of errosList) {
-        setError(name, { type: "validate", message });
-      }
-
-    } else {
-      setError("email", {type: "validate", message: "Wrong email or password!"});
-      setError("password", {type: "validate", message: "Wrong email or password!"});
-    }
-
+    setError("email", {type: "validate", message: res.message});
+    setError("password", {type: "validate", message: res.message});
+  
     toast.error(res.message, {id: loading});
   };
 

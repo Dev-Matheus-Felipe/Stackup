@@ -14,7 +14,6 @@ import com.stackup.backend.service.token.dto.TokenDTO;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -35,13 +34,6 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiLoginResponse> Login(@Valid @RequestBody LoginDTO user) {
         ApiLoginResponse res = authService.LoginUser(user);
-
-        if(res.refreshToken() != null){
-            return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, res.refreshToken())
-                .body(res);
-        }
-
         return ResponseEntity.ok(res);
     }
 
@@ -59,13 +51,6 @@ public class AuthController {
         @AuthenticationPrincipal CustomUserDetails user
     ) {
         ApiLoginResponse res = authService.VerifyUserCode(code.code(), user.getId());
-
-        if(res.refreshToken() != null){
-            return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, res.refreshToken())
-                .body(res);
-        }
-        
         return ResponseEntity.ok(res);
     }
     
