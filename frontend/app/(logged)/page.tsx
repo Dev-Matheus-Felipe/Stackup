@@ -83,7 +83,7 @@ export default function Home() {
         </div>
 
         {/* COMMUNITY */}
-        <div className="bg-(--soft-blue) w-full rounded-lg h-45 flex flex-col justify-center pl-7 gap-4">
+        <div className="bg-(--banner) w-full rounded-lg h-45 flex flex-col justify-center pl-7 gap-4">
           <div className="flex items-center gap-3">
             <AvatarGroup >
               <Avatar className={"w-7 h-7"}>

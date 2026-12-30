@@ -27,10 +27,16 @@ export async function setCookie({
 	c.set(name, token, {
 		httpOnly: true,
 		sameSite: "lax",
-		secure: NODE_ENV == "production" ? true : false,
+		secure: false,
 		maxAge: duration,
 		path: "/"
 	});
+}
+
+export async function deleteCookie({name} : {name: string}){
+	const c = await cookies();
+
+	c.delete(name);
 }
 
 

@@ -24,10 +24,13 @@ import {
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Skeleton } from "../ui/skeleton";
+import { useRouter } from "next/navigation";
 
 export default function MobileNavbar({avatar, userName} : {avatar: string, userName: string}){
   const [mounted, setMounted] = useState(false);
   const {theme, setTheme} = useTheme();
+
+  const router = useRouter();
 
   useEffect(() => setMounted(true), []);
 
@@ -130,12 +133,10 @@ export default function MobileNavbar({avatar, userName} : {avatar: string, userN
               </DropdownMenuPortal>
             </DropdownMenuSub>
             
-              <Link href={"/profile"}>
-                <DropdownMenuCheckboxItem>
-                    <User />
-                    Profile
-                </DropdownMenuCheckboxItem>
-              </Link>
+          <DropdownMenuItem onClick={() => router.push("/me")}>
+            <User />
+            Profile
+          </DropdownMenuItem>
 
             <DropdownMenuSeparator className={"bg-(--border)"} />
 

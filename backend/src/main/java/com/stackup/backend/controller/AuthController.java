@@ -8,8 +8,8 @@ import com.stackup.backend.service.auth.AuthService;
 import com.stackup.backend.service.auth.dto.ApiLoginResponse;
 import com.stackup.backend.service.auth.dto.CodeVerifyDTO;
 import com.stackup.backend.service.auth.dto.LoginDTO;
+import com.stackup.backend.service.auth.dto.RefreshTokenType;
 import com.stackup.backend.service.auth.dto.RegisterDTO;
-import com.stackup.backend.service.token.dto.TokenDTO;
 
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -61,9 +62,9 @@ public class AuthController {
     }
 
     @PostMapping("/refresh-token")
-    public ResponseEntity<TokenDTO> getNewRefreshToken(){
-        String access_token = authService.getAnotherAcesstoken();
-        return  ResponseEntity.ok(new TokenDTO(access_token));
+    public ResponseEntity<RefreshTokenType> getNewRefreshToken(@CookieValue(name = "refresh_token") String token){
+        RefreshTokenType res = authService.getAnotherAcesstoken(token);
+        return  ResponseEntity.ok(res);
     }
     
 }

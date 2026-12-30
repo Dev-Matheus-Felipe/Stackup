@@ -9,7 +9,6 @@ import { Eye, EyeOff, LibraryBig, LoaderIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "cn";
-import Link from "next/link";
 import Image from "next/image";
 
 // MANAGE AUTH METHODS DYNAMICLY INSTEAD OF CREATING ONE FOR EACH OF THEM
@@ -94,7 +93,7 @@ export default function AuthContent(){
     <div className="flex flex-1 flex-col items-end justify-start gap-5 es:p-5 p-4">
       <div className="flex w-full flex-1 flex-col es:gap-10 gap-2 items-center es:justify-center">
         {/* HEADER */}
-        <div className="lg:hidden flex gap-2 items-center justify-start max-md:justify-center mb-5 md:w-110 w-full">
+        <div className="lg:hidden flex gap-2 items-center justify-start max-md:justify-center es:mb-5 mb-2 md:w-110 w-full">
           <div className="p-2 rounded-md bg-(--orange)"><LibraryBig size={25} /></div>
           <h1 className="font-bold text-lg">
             Stack

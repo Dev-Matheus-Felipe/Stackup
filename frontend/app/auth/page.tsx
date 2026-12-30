@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/u
 export default function Auth(){
 
   return (
-    <div className="w-full flex min-h-screen">
+    <div className="w-full flex min-h-dvh">
 
       {/* BANNER */}
       <div className="hidden lg:flex bg-(--navy) h-ull w-4/7  relative overflow-hidden items-center lg:px-[9%] text-white">

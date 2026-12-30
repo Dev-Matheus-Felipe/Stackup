@@ -37,7 +37,7 @@ public class TokenService {
             .claim("tokenType", "ACCESS")
 
             .issuer("Stackup")
-            .expiration(Date.from(Instant.now().plusSeconds(60*15)))
+            .expiration(Date.from(Instant.now().plusSeconds(60*10)))
             .issuedAt(new Date())
             .signWith(key)
             .compact();

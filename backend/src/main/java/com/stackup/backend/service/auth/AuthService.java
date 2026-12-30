@@ -5,6 +5,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -21,6 +22,7 @@ import com.stackup.backend.repository.RefreshTokenRepository;
 import com.stackup.backend.repository.UserRepository;
 import com.stackup.backend.service.auth.dto.ApiLoginResponse;
 import com.stackup.backend.service.auth.dto.LoginDTO;
+import com.stackup.backend.service.auth.dto.RefreshTokenType;
 import com.stackup.backend.service.auth.dto.RegisterDTO;
 import com.stackup.backend.service.mail.MailService;
 import com.stackup.backend.service.token.TokenService;
@@ -173,6 +175,16 @@ public class AuthService  {
         String tokenHash = UUID.randomUUID().toString();
         tokenHash = hashToken(tokenHash);
 
+        int MAX_SESSIONS = 5;
+        
+        refreshTokenRepository.deleteExpiredUsers(userDB.getId(), Instant.now());
+        List<RefreshToken> activeTokens = refreshTokenRepository.findByUserIdOrderByCreatedAtAsc(userDB.getId());
+        
+        if(activeTokens.size() >= MAX_SESSIONS){
+            int amount = activeTokens.size() - MAX_SESSIONS + 1;
+            refreshTokenRepository.deleteAll(activeTokens.subList(0, amount));
+        }
+
         refreshTokenRepository.save(new RefreshToken (
             tokenHash,
             userDB,
@@ -185,7 +197,18 @@ public class AuthService  {
         return new ApiLoginResponse("Logged sucessfully.", access_token, TokenType.ACCESS, tokenHash);
     }
 
-    public String getAnotherAcesstoken(){
-        return "";
+    public RefreshTokenType getAnotherAcesstoken(String tokenHash){
+        RefreshToken refreshToken = refreshTokenRepository.findByTokenHash(tokenHash).orElseThrow(() -> 
+            new ResourceNotFoundException("Token not found")
+        );
+
+        if(refreshToken.getExpiresAt().isBefore(Instant.now())){
+            refreshTokenRepository.delete(refreshToken);
+            throw new UnauthorizedResourceException("Token has expired.");
+
+        }
+
+        String access_token = tokenService.createAcessToken(refreshToken.getUser());
+        return new RefreshTokenType(access_token, true);
     }
 }

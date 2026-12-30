@@ -21,7 +21,7 @@ export default function AvatarContainer({avatar, userName} : {avatar: string, us
           Ask a question
         </Link>
 
-        <Link className="rounded-full cursor-pointer" href={"/profile"}>
+        <Link className="rounded-full cursor-pointer" href={"/me"}>
           <Avatar className={"w-10 h-10 hover:opacity-60"}>
             { avatar.startsWith("https://") &&
                <AvatarImage

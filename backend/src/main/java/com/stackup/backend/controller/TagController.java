@@ -31,7 +31,7 @@ public class TagController {
     }
 
     @GetMapping("/tops")
-    public ResponseEntity<ApiDataResponse<List<TagCount>>> getTopTags(@RequestParam(defaultValue = "0") @Min(1) Integer amount) {
+    public ResponseEntity<ApiDataResponse<List<TagCount>>> getTopTags(@RequestParam(defaultValue = "0") @Min(0) Integer amount) {
         ApiDataResponse<List<TagCount>> res = tagSevice.getTops(amount);
         return ResponseEntity.ok(res); 
     }

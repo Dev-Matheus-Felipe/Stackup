@@ -34,6 +34,10 @@ export async function authAction({
       duration: apiRes.tokenType == "ACCESS" ? 3600 * 8 : 60 * 5, 
       token: apiRes.access_token, 
     });
+
+    if(apiRes.refreshToken && type == "login"){
+      await setCookie({ name: "stackup_refresh_token", token: apiRes.refreshToken, duration: 3600 * 24 * 30 });
+    }
     
     const { access_token, ...res } = apiRes;
     return res;

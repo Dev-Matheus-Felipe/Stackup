@@ -35,19 +35,19 @@
   /* Sombras */
   --shadow: 0 4px 20px rgba(35, 43, 56, 0.045);
 
-  /* Botões */
+  /* Botões */ 
   --button-bg: #f26430;
   --button-hover: #e9ebef; 
 
   /* Estados */
-  --loading-color: #e8eaee;
-  --banner: #e4e8f0;
-
+  --loading-color: #e8eaee; 
+  --banner: #d3def6;
+  
   --soft-blue: #e4e8f0;
   
   --scroll: #8e8f92;
-  --scroll-soft: rgb(46, 51, 56);
-
+  --scroll-soft: rgb(46, 51, 56); 
+ 
   --flex-line: rgba(0,0,0,0.2);
 } 
          

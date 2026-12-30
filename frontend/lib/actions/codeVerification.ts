@@ -3,7 +3,7 @@
 import { CodeVerificationSchema, CodeVerificationSchemaType } from "../zod/codeVerificationSchema";
 import apiFetch, { ApiError, HANDLED_STATUS } from "../apiFetch";
 import { ApiAuthResponse, ApiResponse } from "@/types/api";
-import { getCookie, setCookie } from "../token";
+import { deleteCookie, getCookie, setCookie } from "../token";
 
 export async function CodeVerificationAction({data} : {data: CodeVerificationSchemaType})
   : Promise<Omit<ApiAuthResponse, 'access_token'>> {
@@ -24,14 +24,17 @@ export async function CodeVerificationAction({data} : {data: CodeVerificationSch
   try {
     const apiRes = await apiFetch<ApiAuthResponse>({endpoint: "/auth/code-verification", options, token});
 
-    await setCookie({
-      name: apiRes.tokenType == "ACCESS" ? "stackup_token" : "stackup_code_verification", 
-      duration: apiRes.tokenType == "ACCESS" ? 3600 * 8 : 60 * 5, 
-      token: apiRes.access_token, 
-    });
-
     if(apiRes.refreshToken){
-      await setCookie({ name: "stackup_refresh_token", token: apiRes.refreshToken, duration: 3600 * 24  });
+      await Promise.all([
+        setCookie({
+          name: apiRes.tokenType == "ACCESS" ? "stackup_token" : "stackup_code_verification", 
+          duration: apiRes.tokenType == "ACCESS" ? 3600 * 8 : 60 * 5, 
+          token: apiRes.access_token, 
+        }),
+        
+        setCookie({ name: "stackup_refresh_token", token: apiRes.refreshToken, duration: 3600 * 24 * 30 }),
+        deleteCookie({name: "stackup_code_verification"}),
+      ]); 
     }
 
     const { access_token, refreshToken, ...res } = apiRes;
